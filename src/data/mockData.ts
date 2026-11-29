@@ -31,6 +31,7 @@ export const mockStands: Stand[] = [
     estimatedTime: "10-15 mnt",
     isOpen: true,
     queueLength: 3,
+    maxQueue: 15,
     category: "Makanan Berat",
   },
   {
@@ -42,6 +43,7 @@ export const mockStands: Stand[] = [
     estimatedTime: "8-12 mnt",
     isOpen: true,
     queueLength: 2,
+    maxQueue: 15,
     category: "Aneka Kuah",
   },
   {
@@ -53,6 +55,7 @@ export const mockStands: Stand[] = [
     estimatedTime: "3-5 mnt",
     isOpen: true,
     queueLength: 1,
+    maxQueue: 15,
     category: "Minuman",
   },
 ];

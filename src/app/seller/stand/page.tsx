@@ -49,10 +49,27 @@ export default function SellerStandPage() {
     );
   }
 
-  const currentStand = stands.find((s) => s.id === (activeSeller.standId || "stand-1")) || stands[0];
+  const currentStand = stands.find((s) => s.id === (activeSeller?.standId || "stand-1")) || stands[0];
+
+  useEffect(() => {
+    if (currentStand) {
+      setMaxQueue(currentStand.maxQueue || 15);
+      setEstimatedTime(currentStand.estimatedTime || "10 - 15 mnt");
+    }
+  }, [currentStand?.id]);
 
   const handleToggleOpen = () => {
     toggleStandOpen(currentStand.id);
+  };
+
+  const handleMaxQueueChange = (val: number) => {
+    setMaxQueue(val);
+    updateStandSettings(currentStand.id, { maxQueue: val });
+  };
+
+  const handleEstimatedTimeChange = (val: string) => {
+    setEstimatedTime(val);
+    updateStandSettings(currentStand.id, { estimatedTime: val });
   };
 
   const handleLogout = () => {
@@ -179,7 +196,7 @@ export default function SellerStandPage() {
                 min="5"
                 max="30"
                 value={maxQueue}
-                onChange={(e) => setMaxQueue(Number(e.target.value))}
+                onChange={(e) => handleMaxQueueChange(Number(e.target.value))}
                 className="w-full accent-primary cursor-pointer"
               />
             </div>
@@ -195,7 +212,7 @@ export default function SellerStandPage() {
                 {["5 - 10 mnt", "10 - 15 mnt", "15 - 20 mnt"].map((t) => (
                   <button
                     key={t}
-                    onClick={() => setEstimatedTime(t)}
+                    onClick={() => handleEstimatedTimeChange(t)}
                     className={`py-1.5 text-xs font-semibold rounded-card border transition ${
                       estimatedTime === t
                         ? "border-primary bg-primary-soft text-primary-deep font-bold"

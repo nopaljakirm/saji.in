@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useOrderStore } from "@/stores/orderStore";
+import { useAuthStore } from "@/stores/authStore";
 import StatusBadge from "@/components/ui/StatusBadge";
 import BottomNav from "@/components/layout/BottomNav";
 import {
@@ -14,6 +15,8 @@ import {
   KeyRound,
   Clock,
   Sparkles,
+  XCircle,
+  AlertTriangle,
 } from "lucide-react";
 
 // Komponen Konten Utama
@@ -23,7 +26,9 @@ function OrderDetailContent() {
   const orderId = params?.id as string;
 
   const [isMounted, setIsMounted] = useState(false);
-  const { getOrderById, updateOrderStatus } = useOrderStore();
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const { getOrderById, updateOrderStatus, cancelOrder } = useOrderStore();
+  const { topUpBalance } = useAuthStore();
 
   useEffect(() => {
     setIsMounted(true);
@@ -69,6 +74,15 @@ function OrderDetailContent() {
   const isCooking = order.status === "COOKING";
   const isReady = order.status === "READY_IN_RACK";
   const isCompleted = order.status === "COMPLETED";
+  const isCancelled = order.status === "CANCELLED";
+
+  const handleCancelOrder = () => {
+    if (order.paymentMethod === "SAJIPAY") {
+      topUpBalance(order.totalPrice);
+    }
+    cancelOrder(order.id);
+    setShowCancelModal(false);
+  };
 
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
@@ -99,8 +113,16 @@ function OrderDetailContent() {
               <p className="text-xs text-foreground-secondary mt-1.5 leading-relaxed max-w-[280px] mx-auto">
                 Koki stan <strong>{order.standName}</strong> sedang meracik pesananmu. Begitu matang, makanan akan ditaruh di rak cerdas.
               </p>
-              <div className="mt-4 inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-pill border border-[#D99A00]/20 text-xs font-semibold text-[#D99A00]">
-                <Clock size={14} /> Estimasi siap: 8 - 12 Menit
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <div className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-pill border border-[#D99A00]/20 text-xs font-semibold text-[#D99A00]">
+                  <Clock size={14} /> Estimasi siap: 8 - 12 Menit
+                </div>
+                <button
+                  onClick={() => setShowCancelModal(true)}
+                  className="mt-1 text-xs text-status-danger hover:underline font-semibold flex items-center gap-1"
+                >
+                  <XCircle size={14} /> Batalkan Pesanan Ini
+                </button>
               </div>
             </div>
           )}
@@ -153,6 +175,28 @@ function OrderDetailContent() {
               <p className="text-xs text-foreground-secondary mt-1">
                 Makanan telah diambil. Selamat menikmati santapanmu!
               </p>
+            </div>
+          )}
+
+          {/* State 4: Dibatalkan */}
+          {isCancelled && (
+            <div className="p-5 bg-status-danger-soft/40 border border-status-danger/40 rounded-card text-center shadow-xs">
+              <div className="w-14 h-14 bg-status-danger-soft text-status-danger rounded-full flex items-center justify-center mx-auto mb-3">
+                <XCircle size={30} />
+              </div>
+              <h2 className="text-base font-bold text-foreground">Pesanan Dibatalkan</h2>
+              <p className="text-xs text-foreground-secondary mt-1 max-w-[280px] mx-auto">
+                Pesanan ini telah dibatalkan.
+                {order.paymentMethod === "SAJIPAY"
+                  ? " Saldo SajiPay sebesar Rp " + order.totalPrice.toLocaleString("id-ID") + " telah dikembalikan ke akunmu."
+                  : " Pembayaran QRIS telah dicatat sebagai refund."}
+              </p>
+              <Link
+                href="/history"
+                className="mt-4 inline-block px-4 py-1.5 bg-foreground text-white text-xs font-bold rounded-pill shadow-xs"
+              >
+                Lihat di Riwayat Transaksi
+              </Link>
             </div>
           )}
         </div>
@@ -250,7 +294,9 @@ function OrderDetailContent() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-border flex justify-between items-center text-xs font-bold">
-            <span className="text-foreground">Total Bayar (QRIS)</span>
+            <span className="text-foreground">
+              Total Bayar ({order.paymentMethod === "SAJIPAY" ? "SajiPay" : "QRIS"})
+            </span>
             <span className="text-primary text-sm">Rp {order.totalPrice.toLocaleString("id-ID")}</span>
           </div>
         </div>
@@ -283,6 +329,40 @@ function OrderDetailContent() {
             </button>
           </div>
         </div>
+        {/* Modal Konfirmasi Pembatalan Pesanan */}
+        {showCancelModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+            <div className="w-full max-w-[340px] bg-surface rounded-dialog p-5 shadow-2xl border border-border text-center space-y-3">
+              <div className="w-12 h-12 bg-status-danger-soft text-status-danger rounded-full flex items-center justify-center mx-auto">
+                <AlertTriangle size={24} />
+              </div>
+              <h3 className="text-sm font-bold text-foreground">Batalkan Pesanan Ini?</h3>
+              <p className="text-xs text-foreground-secondary leading-relaxed">
+                Apakah kamu yakin ingin membatalkan pesanan di <strong>{order.standName}</strong>?
+                {order.paymentMethod === "SAJIPAY" && (
+                  <span className="block mt-1 text-primary-deep font-semibold">
+                    Saldo SajiPay Rp {order.totalPrice.toLocaleString("id-ID")} akan langsung dikembalikan ke akunmu.
+                  </span>
+                )}
+              </p>
+
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <button
+                  onClick={() => setShowCancelModal(false)}
+                  className="py-2.5 bg-background hover:bg-foreground/5 text-foreground text-xs font-semibold rounded-pill border border-border"
+                >
+                  Kembali
+                </button>
+                <button
+                  onClick={handleCancelOrder}
+                  className="py-2.5 bg-status-danger hover:bg-red-700 text-white text-xs font-bold rounded-pill shadow-xs"
+                >
+                  Ya, Batalkan
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <BottomNav />

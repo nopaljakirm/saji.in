@@ -14,11 +14,13 @@ interface OrderState {
     paymentMethod?: "SAJIPAY" | "QRIS"
   ) => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus, rackSlot?: string) => void;
+  cancelOrder: (orderId: string) => void;
   verifyPickupPin: (orderId: string, pin: string) => boolean;
   getOrderById: (orderId: string) => Order | undefined;
   getOrdersByBuyer: (buyerId: string) => Order[];
   getOrdersByStand: (standId: string) => Order[];
-  getActiveOrderForBuyer: (buyerId: string) => Order | undefined;
+  getActiveOrdersForBuyer: (buyerId: string) => Order[];
+  getActiveQueueForStand: (standId: string) => number;
 }
 
 export const useOrderStore = create<OrderState>()(
@@ -79,6 +81,27 @@ export const useOrderStore = create<OrderState>()(
         set({ orders: updated });
       },
 
+      cancelOrder: (orderId) => {
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now
+          .getMinutes()
+          .toString()
+          .padStart(2, "0")} WIB`;
+
+        const updated = get().orders.map((o) => {
+          if (o.id === orderId && o.status === "COOKING") {
+            return {
+              ...o,
+              status: "CANCELLED" as OrderStatus,
+              updatedAt: timeStr,
+            };
+          }
+          return o;
+        });
+
+        set({ orders: updated });
+      },
+
       verifyPickupPin: (orderId, pin) => {
         const order = get().orders.find((o) => o.id === orderId);
         if (order && order.pickupPin === pin) {
@@ -91,12 +114,22 @@ export const useOrderStore = create<OrderState>()(
       getOrderById: (orderId) => get().orders.find((o) => o.id === orderId),
       getOrdersByBuyer: (buyerId) => get().orders.filter((o) => o.buyerId === buyerId),
       getOrdersByStand: (standId) => get().orders.filter((o) => o.standId === standId),
-      getActiveOrderForBuyer: (buyerId) =>
-        get().orders.find(
+
+      // BARU: Mengembalikan ARRAY pesanan aktif (bukan satu saja)
+      getActiveOrdersForBuyer: (buyerId) =>
+        get().orders.filter(
           (o) =>
             o.buyerId === buyerId &&
             (o.status === "COOKING" || o.status === "READY_IN_RACK" || o.status === "PENDING_PAYMENT")
         ),
+
+      // BARU: Menghitung jumlah antrean aktif di suatu stan
+      getActiveQueueForStand: (standId) =>
+        get().orders.filter(
+          (o) =>
+            o.standId === standId &&
+            (o.status === "COOKING" || o.status === "READY_IN_RACK")
+        ).length,
     }),
     {
       name: "sajiin-orders-storage",

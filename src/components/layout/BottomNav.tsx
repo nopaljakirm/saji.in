@@ -24,7 +24,7 @@ export default function BottomNav() {
   const [isMounted, setIsMounted] = useState(false);
 
   const { currentUser, buyerUser, sellerUser } = useAuthStore();
-  const { getActiveOrderForBuyer, orders } = useOrderStore();
+  const { getActiveOrdersForBuyer, orders } = useOrderStore();
   const { getTotalItems } = useCartStore();
 
   useEffect(() => {
@@ -39,7 +39,8 @@ export default function BottomNav() {
 
   const cartCount = isMounted ? getTotalItems() : 0;
   const currentBuyerId = buyerUser?.id || (currentUser?.role === "BUYER" ? currentUser.id : null);
-  const activeOrder = isMounted && currentBuyerId ? getActiveOrderForBuyer(currentBuyerId) : null;
+  const activeOrders = isMounted && currentBuyerId ? getActiveOrdersForBuyer(currentBuyerId) : [];
+  const hasActiveOrders = activeOrders.length > 0;
 
   // KDS Badge Penjual: HANYA hitung pesanan milik stan yang sedang aktif
   const currentStandId = sellerUser?.standId || (currentUser?.role === "SELLER" ? currentUser.standId : "stand-1");
@@ -165,7 +166,7 @@ export default function BottomNav() {
       >
         <div className="relative">
           <Clock size={20} />
-          {activeOrder && (
+          {hasActiveOrders && (
             <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-status-warning rounded-full animate-ping" />
           )}
         </div>

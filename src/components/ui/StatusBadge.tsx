@@ -58,6 +58,18 @@ export default function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
         </span>
       );
 
+    case "CANCELLED":
+      return (
+        <span
+          className={`inline-flex items-center gap-1 font-semibold rounded-pill bg-[#FEE2E2] text-[#DC2626] border border-[#DC2626]/20 ${
+            isSm ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs"
+          }`}
+        >
+          <XCircle size={isSm ? 12 : 14} />
+          Dibatalkan
+        </span>
+      );
+
     default:
       return (
         <span className="inline-flex items-center gap-1 font-semibold rounded-pill bg-gray-100 text-gray-500 px-2 py-0.5 text-xs">

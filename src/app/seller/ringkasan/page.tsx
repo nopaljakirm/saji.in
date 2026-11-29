@@ -145,7 +145,7 @@ export default function SellerRingkasanPage() {
             <div className="p-3.5 bg-surface rounded-card border border-border shadow-xs">
               <span className="text-[10px] text-foreground-secondary block">Total Masuk</span>
               <div className="flex items-baseline gap-1.5 mt-1">
-                <span className="text-2xl font-black text-foreground">{totalCount || 24}</span>
+                <span className="text-2xl font-black text-foreground">{totalCount}</span>
                 <span className="text-[10px] font-bold text-status-success">+18%</span>
               </div>
               <span className="text-[10px] text-foreground-secondary mt-0.5 block">Target harian 30</span>
@@ -187,7 +187,7 @@ export default function SellerRingkasanPage() {
             <div className="p-3.5 bg-surface rounded-card border border-border shadow-xs">
               <span className="text-[10px] text-foreground-secondary block">Selesai Hari Ini</span>
               <div className="flex items-baseline gap-1.5 mt-1">
-                <span className="text-2xl font-black text-foreground">{completedCount || 13}</span>
+                <span className="text-2xl font-black text-foreground">{completedCount}</span>
                 <span className="text-[10px] text-status-success font-bold">98% Tepat</span>
               </div>
               <span className="text-[10px] text-status-success font-semibold mt-0.5 block">Zero complaint</span>
@@ -202,7 +202,7 @@ export default function SellerRingkasanPage() {
                   <TrendingUp size={12} /> Pendapatan Bersih Hari Ini
                 </span>
                 <h3 className="text-2xl font-black mt-1 font-mono">
-                  Rp {(totalOmzet || 438000).toLocaleString("id-ID")}
+                  Rp {totalOmzet.toLocaleString("id-ID")}
                 </h3>
                 <p className="text-[10px] opacity-85 mt-1">
                   <span className="font-bold text-white">+24.5%</span> vs kemarin (Rp 352.000)
@@ -210,7 +210,7 @@ export default function SellerRingkasanPage() {
               </div>
 
               <div className="bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-pill text-[10px] font-bold">
-                QRIS Live • {orders.length} Trx
+                QRIS Live • {standOrders.length} Trx
               </div>
             </div>
           </div>

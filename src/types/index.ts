@@ -23,6 +23,7 @@ export interface Stand {
   estimatedTime: string; // Misal: "10-15 mnt"
   isOpen: boolean;       // Status buka/tutup stan
   queueLength: number;   // Jumlah antrean aktif saat ini
+  maxQueue?: number;     // Batas maksimal antrean aktif (default: 15)
   category: string;
 }
 

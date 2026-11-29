@@ -34,7 +34,7 @@ export default function CartPage() {
   const { items, standId, standName, updateQuantity, removeItem, clearCart, getTotalPrice } =
     useCartStore();
   const { currentUser, buyerUser, deductBalance, topUpBalance } = useAuthStore();
-  const { createOrder } = useOrderStore();
+  const { createOrder, getActiveQueueForStand } = useOrderStore();
   const { stands, decrementStock } = useStandStore();
 
   const [paymentMethod, setPaymentMethod] = useState<"SAJIPAY" | "QRIS">("SAJIPAY");
@@ -53,9 +53,12 @@ export default function CartPage() {
   const platformFee = 1000; // Biaya platform smart locker
   const finalTotal = subtotal > 0 ? subtotal + platformFee : 0;
 
-  // Cek status buka/tutup stan
+  // Cek status buka/tutup stan & kapasitas antrean
   const activeStand = stands.find((s) => s.id === standId);
   const isStandClosed = activeStand ? !activeStand.isOpen : false;
+  const currentQueue = isMounted && standId ? getActiveQueueForStand(standId) : 0;
+  const maxQueue = activeStand?.maxQueue || 15;
+  const isQueueFull = currentQueue >= maxQueue;
 
   const currentBalance = activeBuyer?.balance || 0;
   const isBalanceSufficient = currentBalance >= finalTotal;
@@ -113,6 +116,16 @@ export default function CartPage() {
   // Eksekusi Pesanan (Potong Stok & Potong Saldo jika SajiPay)
   const processCheckout = (method: "SAJIPAY" | "QRIS") => {
     if (!activeBuyer || !standId || !standName) return;
+
+    if (isStandClosed) {
+      alert(`Stan ${standName} sedang tutup sementara.`);
+      return;
+    }
+
+    if (isQueueFull) {
+      alert(`Antrean stan ${standName} sudah penuh (${currentQueue}/${maxQueue}). Silakan tunggu sampai antrean selesai.`);
+      return;
+    }
 
     if (method === "SAJIPAY") {
       if (!isBalanceSufficient) {
@@ -189,6 +202,21 @@ export default function CartPage() {
             <span>
               Stan <strong>{standName}</strong> sedang tutup sementara. Pesanan belum dapat diproses.
             </span>
+          </div>
+        )}
+
+        {/* Peringatan Jika Antrean Stan Penuh */}
+        {!isStandClosed && isQueueFull && (
+          <div className="mx-4 mt-3 p-3 bg-status-warning-soft border border-[#D99A00]/40 rounded-card flex items-center gap-2.5 text-xs font-semibold">
+            <AlertCircle size={18} className="text-[#D99A00] shrink-0" />
+            <div>
+              <span className="font-bold text-[#D99A00] block">
+                Antrean Dapur Penuh ({currentQueue}/{maxQueue} Pesanan)
+              </span>
+              <span className="text-[11px] text-foreground-secondary font-normal">
+                Stan <strong>{standName}</strong> sedang menjeda order sementara demi menjaga ketepatan waktu masak.
+              </span>
+            </div>
           </div>
         )}
 
@@ -397,9 +425,9 @@ export default function CartPage() {
         {paymentMethod === "SAJIPAY" ? (
           <button
             onClick={() => processCheckout("SAJIPAY")}
-            disabled={isStandClosed || isProcessingPayment}
+            disabled={isStandClosed || isQueueFull || isProcessingPayment}
             className={`flex-1 py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
-              isStandClosed
+              isStandClosed || isQueueFull
                 ? "bg-foreground-secondary cursor-not-allowed opacity-60"
                 : !isBalanceSufficient
                 ? "bg-status-warning hover:bg-amber-600"
@@ -410,6 +438,8 @@ export default function CartPage() {
               <span>Memproses Pembayaran...</span>
             ) : isStandClosed ? (
               <span>Stan Tutup Sementara</span>
+            ) : isQueueFull ? (
+              <span>Antrean Penuh ({currentQueue}/{maxQueue})</span>
             ) : !isBalanceSufficient ? (
               <span>Top Up & Bayar Saldo</span>
             ) : (
@@ -421,16 +451,22 @@ export default function CartPage() {
           </button>
         ) : (
           <button
-            onClick={() => setIsQRISModalOpen(true)}
-            disabled={isStandClosed || isProcessingPayment}
+            onClick={() => {
+              if (isQueueFull) {
+                alert(`Antrean stan ${standName} sudah penuh (${currentQueue}/${maxQueue}). Silakan tunggu sampai antrean selesai.`);
+                return;
+              }
+              setIsQRISModalOpen(true);
+            }}
+            disabled={isStandClosed || isQueueFull || isProcessingPayment}
             className={`flex-1 py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
-              isStandClosed
+              isStandClosed || isQueueFull
                 ? "bg-foreground-secondary cursor-not-allowed opacity-60"
                 : "bg-primary hover:bg-primary-deep"
             }`}
           >
             <QrCode size={16} />
-            Bayar via QRIS
+            {isQueueFull ? `Antrean Penuh (${currentQueue}/${maxQueue})` : "Bayar via QRIS"}
           </button>
         )}
       </div>

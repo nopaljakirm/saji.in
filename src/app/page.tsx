@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MenuItem, Stand } from "@/types";
 import { useAuthStore } from "@/stores/authStore";
 import { useStandStore } from "@/stores/standStore";
+import { useOrderStore } from "@/stores/orderStore";
 import BottomNav from "@/components/layout/BottomNav";
 import ActiveOrderPill from "@/components/buyer/ActiveOrderPill";
 import MenuCustomizeModal from "@/components/buyer/MenuCustomizeModal";
@@ -25,6 +26,7 @@ export default function HomePage() {
   const [isMounted, setIsMounted] = useState(false);
   const { currentUser, buyerUser, isHydrated } = useAuthStore();
   const { stands, menuItems } = useStandStore();
+  const { getActiveQueueForStand } = useOrderStore();
 
   const [selectedStandId, setSelectedStandId] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -176,6 +178,8 @@ export default function HomePage() {
             {/* Kartu Tiap Stan Kantin */}
             {stands.map((stand) => {
               const isSelected = selectedStandId === stand.id;
+              const liveQueue = isMounted ? getActiveQueueForStand(stand.id) : stand.queueLength;
+              const isQueueFull = liveQueue >= (stand.maxQueue || 15);
               return (
                 <div
                   key={stand.id}
@@ -196,11 +200,13 @@ export default function HomePage() {
                     <span
                       className={`absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-pill shadow-xs ${
                         stand.isOpen
-                          ? "bg-status-success text-white"
+                          ? isQueueFull
+                            ? "bg-status-warning text-white"
+                            : "bg-status-success text-white"
                           : "bg-status-danger text-white"
                       }`}
                     >
-                      {stand.isOpen ? "Buka" : "Tutup"}
+                      {stand.isOpen ? (isQueueFull ? "Antrean Penuh" : "Buka") : "Tutup"}
                     </span>
 
                     {/* Rating Bintang */}
@@ -219,8 +225,8 @@ export default function HomePage() {
 
                     <div className="flex items-center justify-between text-[10px] text-foreground-secondary mt-2 pt-1.5 border-t border-border/40">
                       <span>⏱ {stand.estimatedTime}</span>
-                      <span className="text-primary font-semibold">
-                        {stand.queueLength} antrean
+                      <span className={`font-semibold ${isQueueFull ? "text-[#D99A00] font-bold" : "text-primary"}`}>
+                        {liveQueue} antrean
                       </span>
                     </div>
                   </div>
