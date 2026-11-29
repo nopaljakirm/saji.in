@@ -32,6 +32,7 @@ export default function SellerStandPage() {
   }, []);
 
   const activeSeller = sellerUser || (currentUser?.role === "SELLER" ? currentUser : null);
+  const currentStand = stands.find((s) => s.id === (activeSeller?.standId || "stand-1")) || stands[0];
 
   // Proteksi di dalam useEffect
   useEffect(() => {
@@ -39,6 +40,14 @@ export default function SellerStandPage() {
       router.replace("/login");
     }
   }, [isMounted, isHydrated, activeSeller, router]);
+
+  // Inisialisasi pengaturan dari stan aktif
+  useEffect(() => {
+    if (currentStand) {
+      setMaxQueue(currentStand.maxQueue || 15);
+      setEstimatedTime(currentStand.estimatedTime || "10 - 15 mnt");
+    }
+  }, [currentStand?.id]);
 
   if (!isMounted || !isHydrated || !activeSeller) {
     return (
@@ -48,15 +57,6 @@ export default function SellerStandPage() {
       </div>
     );
   }
-
-  const currentStand = stands.find((s) => s.id === (activeSeller?.standId || "stand-1")) || stands[0];
-
-  useEffect(() => {
-    if (currentStand) {
-      setMaxQueue(currentStand.maxQueue || 15);
-      setEstimatedTime(currentStand.estimatedTime || "10 - 15 mnt");
-    }
-  }, [currentStand?.id]);
 
   const handleToggleOpen = () => {
     toggleStandOpen(currentStand.id);
