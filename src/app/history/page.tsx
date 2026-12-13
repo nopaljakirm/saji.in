@@ -76,27 +76,28 @@ export default function HistoryPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground">
-                <ArrowLeft size={20} />
-              </Link>
-              <div>
-                <h1 className="font-bold text-foreground text-base">Riwayat Transaksi</h1>
-                <p className="text-[11px] text-foreground-secondary flex items-center gap-1">
-                  <Calendar size={12} /> Semester Ganjil 2024/2025
-                </p>
+        <div className="max-w-6xl mx-auto w-full md:px-6 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20 shadow-xs md:shadow-none">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground md:hidden">
+                  <ArrowLeft size={20} />
+                </Link>
+                <div>
+                  <h1 className="font-bold text-foreground text-base md:text-xl">Riwayat Transaksi</h1>
+                  <p className="text-[11px] md:text-xs text-foreground-secondary flex items-center gap-1">
+                    <Calendar size={12} /> Semester Ganjil 2024/2025
+                  </p>
+                </div>
               </div>
+              <span className="text-xs font-bold text-primary font-mono">
+                {filteredOrders.length} Nota
+              </span>
             </div>
-            <span className="text-xs font-bold text-primary font-mono">
-              {filteredOrders.length} Nota
-            </span>
-          </div>
 
-          {/* Filter Tabs (Persis Figma: Semua, Selesai, Dibatalkan) */}
-          <div className="flex gap-2 pt-2 border-t border-border/50">
+            {/* Filter Tabs (Persis Figma: Semua, Selesai, Dibatalkan) */}
+            <div className="flex gap-2 pt-2 border-t border-border/50">
             <button
               onClick={() => setActiveTab("ALL")}
               className={`px-3.5 py-1.5 rounded-pill text-xs font-semibold transition ${
@@ -133,7 +134,7 @@ export default function HistoryPage() {
         </header>
 
         {/* Konten Daftar Riwayat Transaksi */}
-        <div className="p-4 space-y-3.5">
+        <div className="p-4 md:px-0 md:pt-5">
           {filteredOrders.length === 0 ? (
             <div className="p-8 text-center bg-surface rounded-card border border-border mt-8">
               <div className="w-14 h-14 bg-primary-soft text-primary rounded-full flex items-center justify-center mx-auto mb-3 shadow-inner">
@@ -159,7 +160,8 @@ export default function HistoryPage() {
               )}
             </div>
           ) : (
-            filteredOrders.map((order) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
+              {filteredOrders.map((order) => {
               // Rangkuman nama menu
               const itemsSummary = order.items
                 .map((it) => `${it.menuItem.name} (${it.quantity})`)
@@ -217,8 +219,10 @@ export default function HistoryPage() {
                   </div>
                 </div>
               );
-            })
+            })}
+            </div>
           )}
+        </div>
         </div>
       </div>
 

@@ -87,22 +87,25 @@ function OrderDetailContent() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <Link href="/orders" className="p-1 text-foreground-secondary hover:text-foreground">
-              <ArrowLeft size={20} />
-            </Link>
-            <div>
-              <h1 className="font-bold text-foreground text-base font-mono">{order.id}</h1>
-              <p className="text-[11px] text-foreground-secondary">{order.standName}</p>
+        <div className="max-w-5xl mx-auto w-full md:px-6 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border flex items-center justify-between sticky md:static top-0 z-20">
+            <div className="flex items-center gap-3">
+              <Link href="/orders" className="p-1 text-foreground-secondary hover:text-foreground">
+                <ArrowLeft size={20} />
+              </Link>
+              <div>
+                <h1 className="font-bold text-foreground text-base md:text-xl font-mono">{order.id}</h1>
+                <p className="text-[11px] md:text-xs text-foreground-secondary">{order.standName}</p>
+              </div>
             </div>
-          </div>
-          <StatusBadge status={order.status} />
-        </header>
+            <StatusBadge status={order.status} />
+          </header>
 
-        {/* Hero Card Status Pesanan */}
-        <div className="p-4">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start lg:mt-5">
+            <div className="lg:col-span-7">
+              {/* Hero Card Status Pesanan */}
+              <div className="p-4 md:px-0 lg:pt-0">
           {/* State 1: Sedang Dimasak */}
           {isCooking && (
             <div className="p-5 bg-gradient-to-br from-[#FFF7DD] to-white border border-[#D99A00]/30 rounded-card shadow-sm text-center">
@@ -260,8 +263,12 @@ function OrderDetailContent() {
           </div>
         </div>
 
-        {/* Rincian Menu Pesanan */}
-        <div className="mx-4 mt-4 p-4 bg-surface rounded-card border border-border shadow-xs">
+        </div>
+
+        {/* Kolom Kanan Desktop: Rincian Menu & Kontrol Simulasi */}
+        <div className="lg:col-span-5 space-y-4">
+          {/* Rincian Menu Pesanan */}
+          <div className="mx-4 md:mx-0 mt-4 lg:mt-0 p-4 bg-surface rounded-card border border-border shadow-xs">
           <h3 className="text-xs font-bold text-foreground mb-3">Detail Makanan & Minuman</h3>
 
           <div className="space-y-3">
@@ -302,7 +309,7 @@ function OrderDetailContent() {
         </div>
 
         {/* WIDGET SIMULATOR UNTUK DEMO TUGAS IMK */}
-        <div className="mx-4 mt-5 p-3.5 bg-primary-soft/80 border border-primary/30 rounded-card">
+        <div className="mx-4 md:mx-0 mt-5 lg:mt-0 p-3.5 bg-primary-soft/80 border border-primary/30 rounded-card">
           <div className="flex items-center gap-1.5 text-primary-deep font-bold text-xs mb-2">
             <Sparkles size={14} />
             <span>Kontrol Simulasi Cepat (Demo IMK)</span>
@@ -328,6 +335,8 @@ function OrderDetailContent() {
               Simulasi: Ambil Selesai
             </button>
           </div>
+        </div>
+        </div>
         </div>
         {/* Modal Konfirmasi Pembatalan Pesanan */}
         {showCancelModal && (
@@ -363,6 +372,7 @@ function OrderDetailContent() {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       <BottomNav />

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
+import AppShell from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
   title: "Saji.in - Kantin Cerdas FILKOM UB",
@@ -22,11 +24,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans min-h-screen bg-[#F8F7F4]">
-        <div className="flex justify-center min-h-screen">
-          <div className="w-full max-w-[430px] min-h-screen bg-[#F8F7F4] relative shadow-lg flex flex-col border-x border-[#E8E5E0]">
-            {children}
-          </div>
-        </div>
+        <Suspense fallback={<div className="min-h-screen bg-[#F8F7F4]" />}>
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   );

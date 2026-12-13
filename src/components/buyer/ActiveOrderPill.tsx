@@ -34,7 +34,7 @@ export default function ActiveOrderPill() {
     return (
       <div
         onClick={() => router.push("/orders")}
-        className="mx-4 mb-2 p-3 bg-white rounded-card shadow-md border border-border cursor-pointer transition active:scale-[0.98] hover:border-primary/40 flex items-center justify-between"
+        className="mx-4 mb-2 md:mx-0 md:mb-0 md:ml-auto md:mr-6 md:w-[360px] md:pointer-events-auto p-3 bg-white rounded-card shadow-md md:shadow-xl border border-border md:border-primary/25 cursor-pointer transition active:scale-[0.98] hover:border-primary/40 flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div
@@ -71,7 +71,7 @@ export default function ActiveOrderPill() {
   return (
     <div
       onClick={() => router.push(`/orders/${activeOrder.id}`)}
-      className="mx-4 mb-2 p-3 bg-white rounded-card shadow-md border border-border cursor-pointer transition active:scale-[0.98] hover:border-primary/40 flex items-center justify-between"
+      className="mx-4 mb-2 md:mx-0 md:mb-0 md:ml-auto md:mr-6 md:w-[360px] md:pointer-events-auto p-3 bg-white rounded-card shadow-md md:shadow-xl border border-border md:border-primary/25 cursor-pointer transition active:scale-[0.98] hover:border-primary/40 flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
         <div

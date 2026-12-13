@@ -65,13 +65,13 @@ export default function MenuCustomizeModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs">
+      <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-4 bg-black/50 backdrop-blur-xs">
         <motion.div
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="w-full max-w-[430px] bg-surface rounded-t-dialog max-h-[85vh] flex flex-col shadow-2xl border-t border-border overflow-hidden"
+          className="w-full max-w-[430px] md:max-w-[500px] bg-surface rounded-t-dialog md:rounded-dialog max-h-[85vh] flex flex-col shadow-2xl border-t md:border border-border overflow-hidden"
         >
           {/* Header Modal */}
           <div className="p-4 border-b border-border flex items-center justify-between">

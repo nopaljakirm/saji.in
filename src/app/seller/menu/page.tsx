@@ -117,69 +117,75 @@ export default function SellerMenuPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex-1 mr-2">
-              <div className="flex items-center gap-1.5 mb-1">
-                <Store size={13} className="text-primary shrink-0" />
-                <select
-                  value={currentStand.id}
-                  onChange={(e) => {
-                    const chosen = stands.find((s) => s.id === e.target.value);
-                    switchSellerStand(e.target.value, chosen?.name);
-                  }}
-                  className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
-                >
-                  {stands.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+        <div className="max-w-6xl mx-auto w-full md:px-8 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20 shadow-xs md:shadow-none">
+            <div className="flex items-center justify-between mb-2 md:mb-4">
+              <div className="flex-1 mr-2">
+                <div className="flex items-center gap-1.5 mb-1 md:hidden">
+                  <Store size={13} className="text-primary shrink-0" />
+                  <select
+                    value={currentStand.id}
+                    onChange={(e) => {
+                      const chosen = stands.find((s) => s.id === e.target.value);
+                      switchSellerStand(e.target.value, chosen?.name);
+                    }}
+                    className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
+                  >
+                    {stands.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <h1 className="text-base md:text-xl font-bold text-foreground">Menu & Ketersediaan</h1>
+                <p className="hidden md:block text-xs text-foreground-secondary mt-0.5">
+                  Kelola daftar menu, harga, dan kuota stok harian {currentStand.name}
+                </p>
               </div>
-              <h1 className="text-base font-bold text-foreground">Menu & Ketersediaan</h1>
+
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="px-3 md:px-4 py-1.5 md:py-2 bg-primary hover:bg-primary-deep text-white font-bold text-xs rounded-pill shadow-xs transition flex items-center gap-1.5 shrink-0"
+              >
+                <Plus size={14} /> Tambah <span className="hidden md:inline">Menu</span>
+              </button>
             </div>
 
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="px-3 py-1.5 bg-primary hover:bg-primary-deep text-white font-bold text-xs rounded-pill shadow-xs transition flex items-center gap-1 shrink-0"
-            >
-              <Plus size={14} /> Tambah
-            </button>
-          </div>
+            {/* Search & Kategori */}
+            <div className="md:flex md:items-center md:justify-between md:gap-4">
+              <div className="relative mt-2 md:mt-0 md:w-80">
+                <Search className="absolute left-3 top-2.5 text-foreground-secondary" size={14} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari nama menu..."
+                  className="w-full pl-8 pr-3 py-2 text-xs bg-background md:bg-surface rounded-pill border border-border focus:outline-none focus:border-primary"
+                />
+              </div>
 
-          {/* Search & Kategori */}
-          <div className="relative mt-2">
-            <Search className="absolute left-3 top-2.5 text-foreground-secondary" size={14} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama menu..."
-              className="w-full pl-8 pr-3 py-2 text-xs bg-background rounded-pill border border-border focus:outline-none focus:border-primary"
-            />
-          </div>
+              <div className="flex gap-2 mt-2.5 md:mt-0 overflow-x-auto no-scrollbar">
+                {["Semua", "Makanan", "Minuman", "Camilan"].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setCategoryFilter(cat)}
+                    className={`px-3 py-1.5 rounded-pill text-[11px] font-semibold transition ${
+                      categoryFilter === cat
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-background md:bg-surface border border-transparent md:border-border text-foreground-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </header>
 
-          <div className="flex gap-2 mt-2.5 overflow-x-auto no-scrollbar">
-            {["Semua", "Makanan", "Minuman", "Camilan"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1 rounded-pill text-[11px] font-semibold transition ${
-                  categoryFilter === cat
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-background text-foreground-secondary hover:text-foreground"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        {/* Daftar Menu Penjual */}
-        <div className="p-4 space-y-3">
+          {/* Daftar Menu Penjual */}
+          <div className="p-4 md:px-0 md:pt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
           {filtered.map((item) => {
             const isHabis = item.stockStatus === "HABIS" || item.stockCount === 0;
             const isMenipis = item.stockStatus === "HAMPIR_HABIS";
@@ -229,6 +235,7 @@ export default function SellerMenuPage() {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
 

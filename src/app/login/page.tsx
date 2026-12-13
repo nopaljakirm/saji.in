@@ -100,18 +100,66 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between min-h-screen p-5 bg-background">
-      <div className="flex-1 flex flex-col justify-center max-w-[390px] mx-auto w-full py-6">
-        {/* Brand Header */}
-        <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-primary text-white rounded-card flex items-center justify-center mx-auto mb-3 shadow-md">
-            <UtensilsCrossed size={30} />
+    <div className="flex-1 flex flex-col justify-between min-h-screen p-5 md:p-8 lg:p-10 bg-background">
+      <div className="flex-1 flex items-center justify-center w-full max-w-5xl mx-auto py-4">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          {/* Panel Branding Khusus Desktop (>= lg) */}
+          <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary to-primary-deep text-white p-10 rounded-dialog shadow-xl min-h-[560px] relative overflow-hidden">
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-xs px-3.5 py-1.5 rounded-pill text-xs font-bold mb-6">
+                <UtensilsCrossed size={16} />
+                <span>Saji.in • FILKOM UB</span>
+              </div>
+
+              <h2 className="text-3xl font-black leading-tight">
+                Kantin Cerdas FILKOM Tanpa Antre.
+              </h2>
+              <p className="text-sm text-white/90 mt-3 leading-relaxed">
+                Pesan makanan favorit dari berbagai stan kantin Gedung F langsung dari kelas, bayar instan dengan SajiPay atau QRIS, dan ambil pesanan di Smart Locker menggunakan PIN.
+              </p>
+            </div>
+
+            <div className="relative z-10 space-y-3 mt-8">
+              <div className="p-3.5 bg-white/15 backdrop-blur-xs rounded-card border border-white/20">
+                <p className="text-xs font-bold">🎓 Untuk Mahasiswa</p>
+                <p className="text-[11px] text-white/85 mt-0.5">
+                  Pantau progres dapur real-time, pesan dari banyak stan sekaligus, & batalkan otomatis jika masih dimasak.
+                </p>
+              </div>
+              <div className="p-3.5 bg-white/15 backdrop-blur-xs rounded-card border border-white/20">
+                <p className="text-xs font-bold">🍳 Untuk Mitra Stan Kantin</p>
+                <p className="text-[11px] text-white/85 mt-0.5">
+                  Kelola Kitchen Display System (KDS), atur batas antrean dapur, dan verifikasi loker cerdas dengan cepat.
+                </p>
+              </div>
+            </div>
+
+            <UtensilsCrossed
+              size={220}
+              className="absolute -right-12 -bottom-12 text-white/10 rotate-12 pointer-events-none"
+            />
           </div>
-          <h1 className="text-2xl font-black text-foreground">Saji.in</h1>
-          <p className="text-xs text-foreground-secondary mt-1">
-            Kantin Cerdas FILKOM Universitas Brawijaya
-          </p>
-        </div>
+
+          {/* Kolom Form Login / Register */}
+          <div className="max-w-[390px] lg:max-w-[440px] mx-auto w-full py-2">
+            {/* Brand Header Mobile */}
+            <div className="text-center mb-6 lg:hidden">
+              <div className="w-14 h-14 bg-primary text-white rounded-card flex items-center justify-center mx-auto mb-3 shadow-md">
+                <UtensilsCrossed size={30} />
+              </div>
+              <h1 className="text-2xl font-black text-foreground">Saji.in</h1>
+              <p className="text-xs text-foreground-secondary mt-1">
+                Kantin Cerdas FILKOM Universitas Brawijaya
+              </p>
+            </div>
+
+            {/* Brand Header Desktop Ringkas */}
+            <div className="hidden lg:block mb-5">
+              <h1 className="text-2xl font-black text-foreground">Selamat Datang 👋</h1>
+              <p className="text-xs text-foreground-secondary mt-1">
+                Masuk atau daftarkan akun mahasiswa maupun mitra stan kantin
+              </p>
+            </div>
 
         {/* Tab Switcher Masuk vs Daftar (Persis Figma) */}
         <div className="bg-surface p-1 rounded-pill border border-border flex mb-5 shadow-xs">
@@ -479,6 +527,8 @@ export default function LoginPage() {
             </button>
           </form>
         )}
+          </div>
+        </div>
       </div>
 
       <div className="text-center text-[11px] text-foreground-secondary py-2">

@@ -58,23 +58,24 @@ export default function OrdersListPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground">
-              <ArrowLeft size={20} />
-            </Link>
-            <div>
-              <h1 className="font-bold text-foreground text-base">Pesanan Aktif</h1>
-              <p className="text-[11px] text-foreground-secondary">Pantau status antrean dapur & loker</p>
+        <div className="max-w-6xl mx-auto w-full md:px-6 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border flex items-center justify-between sticky md:static top-0 z-20">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground md:hidden">
+                <ArrowLeft size={20} />
+              </Link>
+              <div>
+                <h1 className="font-bold text-foreground text-base md:text-xl">Pesanan Aktif</h1>
+                <p className="text-[11px] md:text-xs text-foreground-secondary">Pantau status antrean dapur & loker</p>
+              </div>
             </div>
-          </div>
-          <span className="text-xs font-bold bg-primary-soft text-primary-deep px-2.5 py-0.5 rounded-pill">
-            {activeOrders.length} Aktif
-          </span>
-        </header>
+            <span className="text-xs font-bold bg-primary-soft text-primary-deep px-2.5 py-0.5 rounded-pill">
+              {activeOrders.length} Aktif
+            </span>
+          </header>
 
-        <div className="p-4 space-y-4">
+          <div className="p-4 md:px-0 md:pt-5 space-y-4">
           {activeOrders.length === 0 ? (
             /* Tampilan jika tidak ada pesanan yang sedang diproses */
             <div className="flex flex-col items-center justify-center p-8 text-center mt-8 bg-surface rounded-card border border-border">
@@ -106,7 +107,8 @@ export default function OrdersListPage() {
             </div>
           ) : (
             /* Daftar Kartu Pesanan yang Sedang Aktif */
-            <div className="space-y-3.5">
+            <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
               {activeOrders.map((order) => {
                 const isReady = order.status === "READY_IN_RACK";
 
@@ -185,20 +187,22 @@ export default function OrdersListPage() {
                   </div>
                 );
               })}
-
-              {/* Tautan Pintas ke Riwayat Transaksi */}
-              <div className="pt-2 text-center">
-                <Link
-                  href="/history"
-                  className="text-xs text-foreground-secondary hover:text-primary font-semibold inline-flex items-center gap-1 transition"
-                >
-                  <History size={14} />
-                  <span>Lihat Riwayat Transaksi yang Sudah Selesai</span>
-                  <ChevronRight size={14} />
-                </Link>
-              </div>
             </div>
+
+            {/* Tautan Pintas ke Riwayat Transaksi */}
+            <div className="pt-2 text-center">
+              <Link
+                href="/history"
+                className="text-xs text-foreground-secondary hover:text-primary font-semibold inline-flex items-center gap-1 transition"
+              >
+                <History size={14} />
+                <span>Lihat Riwayat Transaksi yang Sudah Selesai</span>
+                <ChevronRight size={14} />
+              </Link>
+            </div>
+            </>
           )}
+          </div>
         </div>
       </div>
 

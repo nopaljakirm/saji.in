@@ -80,41 +80,47 @@ export default function SellerStandPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex-1 mr-2">
-              <div className="flex items-center gap-1.5 mb-1">
-                <Store size={13} className="text-primary shrink-0" />
-                <select
-                  value={currentStand.id}
-                  onChange={(e) => {
-                    const chosen = stands.find((s) => s.id === e.target.value);
-                    switchSellerStand(e.target.value, chosen?.name);
-                  }}
-                  className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
-                >
-                  {stands.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+        <div className="max-w-5xl mx-auto w-full md:px-8 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20 shadow-xs md:shadow-none">
+            <div className="flex items-center justify-between">
+              <div className="flex-1 mr-2">
+                <div className="flex items-center gap-1.5 mb-1 md:hidden">
+                  <Store size={13} className="text-primary shrink-0" />
+                  <select
+                    value={currentStand.id}
+                    onChange={(e) => {
+                      const chosen = stands.find((s) => s.id === e.target.value);
+                      switchSellerStand(e.target.value, chosen?.name);
+                    }}
+                    className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
+                  >
+                    {stands.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <h1 className="text-base md:text-xl font-bold text-foreground">Status & Pengaturan Stand</h1>
+                <p className="hidden md:block text-xs text-foreground-secondary mt-0.5">
+                  Kontrol visibilitas warung, batas antrean dapur, dan jadwal operasional
+                </p>
               </div>
-              <h1 className="text-base font-bold text-foreground">Status & Pengaturan Stand</h1>
+              <div className="md:hidden w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
+                {currentStand.name.substring(0, 2).toUpperCase()}
+              </div>
             </div>
-            <div className="w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
-              {currentStand.name.substring(0, 2).toUpperCase()}
-            </div>
-          </div>
-        </header>
+          </header>
 
-        <div className="p-4 space-y-4">
-          <p className="text-xs text-foreground-secondary">
-            Kontrol visibilitas warung dan penerimaan order dari mahasiswa
-          </p>
+          <div className="p-4 md:px-0 md:pt-5 space-y-4">
+            <p className="text-xs text-foreground-secondary md:hidden">
+              Kontrol visibilitas warung dan penerimaan order dari mahasiswa
+            </p>
 
-          {/* Kartu Saklar Status Buka / Tutup Sementara (Persis Figma) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                {/* Kartu Saklar Status Buka / Tutup Sementara (Persis Figma) */}
           <div
             className={`p-4 rounded-card border shadow-xs transition ${
               currentStand.isOpen
@@ -226,7 +232,10 @@ export default function SellerStandPage() {
             </div>
           </div>
 
-          {/* Jadwal Operasional (Persis Figma) */}
+          </div>
+
+          <div className="lg:col-span-6 space-y-4">
+            {/* Jadwal Operasional (Persis Figma) */}
           <div className="bg-surface rounded-card border border-border shadow-xs p-4">
             <div className="flex justify-between items-center mb-3">
               <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
@@ -249,10 +258,10 @@ export default function SellerStandPage() {
             </div>
           </div>
 
-          {/* Tombol Logout Stand */}
+          {/* Tombol Logout Stand (Mobile, di desktop ada di Sidebar) */}
           <button
             onClick={handleLogout}
-            className="w-full py-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/30 transition flex items-center justify-center gap-2"
+            className="md:hidden w-full py-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/30 transition flex items-center justify-center gap-2"
           >
             <LogOut size={14} />
             <span>Keluar dari Akun Stand</span>
@@ -261,6 +270,9 @@ export default function SellerStandPage() {
           <p className="text-[10px] text-center text-foreground-secondary">
             Saji.in v2.4.0 • ID Stand: FILKOM-STD04
           </p>
+          </div>
+            </div>
+        </div>
         </div>
       </div>
 

@@ -74,87 +74,94 @@ export default function SellerDapurPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header Penjual */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex-1 mr-2">
-              <div className="flex items-center gap-1.5 mb-1">
-                <Store size={13} className="text-primary shrink-0" />
-                {/* Switcher Stan Aktif untuk Pengujian Multi-Stan */}
-                <select
-                  value={currentStand.id}
-                  onChange={(e) => {
-                    const chosen = stands.find((s) => s.id === e.target.value);
-                    switchSellerStand(e.target.value, chosen?.name);
-                  }}
-                  className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
+        <div className="max-w-6xl mx-auto w-full md:px-8 md:py-6">
+          {/* Header Penjual */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20 shadow-xs md:shadow-none">
+            <div className="md:flex md:items-center md:justify-between md:gap-4">
+              <div className="flex items-center justify-between mb-2 md:mb-0">
+                <div className="flex-1 mr-2">
+                  <div className="flex items-center gap-1.5 mb-1 md:hidden">
+                    <Store size={13} className="text-primary shrink-0" />
+                    {/* Switcher Stan Aktif untuk Pengujian Multi-Stan */}
+                    <select
+                      value={currentStand.id}
+                      onChange={(e) => {
+                        const chosen = stands.find((s) => s.id === e.target.value);
+                        switchSellerStand(e.target.value, chosen?.name);
+                      }}
+                      className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
+                    >
+                      {stands.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <h1 className="text-base md:text-xl font-bold text-foreground">
+                    Pesanan Masuk (Dapur KDS)
+                  </h1>
+                  <p className="hidden md:block text-xs text-foreground-secondary mt-0.5">
+                    Antrean dapur real-time untuk {currentStand.name}
+                  </p>
+                </div>
+
+                <div className="md:hidden w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
+                  {currentStand.name.substring(0, 2).toUpperCase()}
+                </div>
+              </div>
+
+              {/* Filter Tab KDS */}
+              <div className="flex gap-2 mt-3 md:mt-0 pt-2 md:pt-0 border-t md:border-t-0 border-border/50">
+                <button
+                  onClick={() => setFilterTab("ALL")}
+                  className={`px-3 py-1.5 rounded-pill text-xs font-semibold transition ${
+                    filterTab === "ALL"
+                      ? "bg-foreground text-white shadow-xs"
+                      : "bg-background md:bg-surface border border-transparent md:border-border text-foreground-secondary hover:text-foreground"
+                  }`}
                 >
-                  {stands.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                  Semua ({cookingOrders.length + readyOrders.length})
+                </button>
+                <button
+                  onClick={() => setFilterTab("COOKING")}
+                  className={`px-3 py-1.5 rounded-pill text-xs font-semibold flex items-center gap-1.5 transition ${
+                    filterTab === "COOKING"
+                      ? "bg-status-warning text-white shadow-xs"
+                      : "bg-background md:bg-surface border border-transparent md:border-border text-foreground-secondary hover:text-foreground"
+                  }`}
+                >
+                  <ChefHat size={14} /> Perlu Dimasak ({cookingOrders.length})
+                </button>
+                <button
+                  onClick={() => setFilterTab("READY")}
+                  className={`px-3 py-1.5 rounded-pill text-xs font-semibold flex items-center gap-1.5 transition ${
+                    filterTab === "READY"
+                      ? "bg-status-success text-white shadow-xs"
+                      : "bg-background md:bg-surface border border-transparent md:border-border text-foreground-secondary hover:text-foreground"
+                  }`}
+                >
+                  <Box size={14} /> Di Rak ({readyOrders.length})
+                </button>
               </div>
-              <h1 className="text-base font-bold text-foreground">
-                Pesanan Masuk (Dapur KDS)
-              </h1>
             </div>
+          </header>
 
-            <div className="w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
-              {currentStand.name.substring(0, 2).toUpperCase()}
-            </div>
-          </div>
-
-          {/* Filter Tab KDS */}
-          <div className="flex gap-2 mt-3 pt-2 border-t border-border/50">
-            <button
-              onClick={() => setFilterTab("ALL")}
-              className={`px-3 py-1.5 rounded-pill text-xs font-semibold transition ${
-                filterTab === "ALL"
-                  ? "bg-foreground text-white shadow-xs"
-                  : "bg-background text-foreground-secondary hover:text-foreground"
-              }`}
-            >
-              Semua ({cookingOrders.length + readyOrders.length})
-            </button>
-            <button
-              onClick={() => setFilterTab("COOKING")}
-              className={`px-3 py-1.5 rounded-pill text-xs font-semibold flex items-center gap-1.5 transition ${
-                filterTab === "COOKING"
-                  ? "bg-status-warning text-white shadow-xs"
-                  : "bg-background text-foreground-secondary hover:text-foreground"
-              }`}
-            >
-              <ChefHat size={14} /> Perlu Dimasak ({cookingOrders.length})
-            </button>
-            <button
-              onClick={() => setFilterTab("READY")}
-              className={`px-3 py-1.5 rounded-pill text-xs font-semibold flex items-center gap-1.5 transition ${
-                filterTab === "READY"
-                  ? "bg-status-success text-white shadow-xs"
-                  : "bg-background text-foreground-secondary hover:text-foreground"
-              }`}
-            >
-              <Box size={14} /> Di Rak ({readyOrders.length})
-            </button>
-          </div>
-        </header>
-
-        {/* Daftar Tiket Dapur */}
-        <div className="p-4 space-y-4">
-          {displayedOrders.length === 0 ? (
-            <div className="p-8 text-center bg-surface rounded-card border border-border mt-8">
-              <div className="w-14 h-14 bg-status-success-soft text-status-success rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 size={28} />
+          {/* Daftar Tiket Dapur */}
+          <div className="p-4 md:px-0 md:pt-5">
+            {displayedOrders.length === 0 ? (
+              <div className="p-8 text-center bg-surface rounded-card border border-border mt-8">
+                <div className="w-14 h-14 bg-status-success-soft text-status-success rounded-full flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle2 size={28} />
+                </div>
+                <h3 className="font-bold text-foreground text-sm">Semua Tiket Selesai!</h3>
+                <p className="text-foreground-secondary text-xs mt-1">
+                  Tidak ada antrean pesanan yang perlu dimasak saat ini.
+                </p>
               </div>
-              <h3 className="font-bold text-foreground text-sm">Semua Tiket Selesai!</h3>
-              <p className="text-foreground-secondary text-xs mt-1">
-                Tidak ada antrean pesanan yang perlu dimasak saat ini.
-              </p>
-            </div>
-          ) : (
-            displayedOrders.map((order) => {
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+                {displayedOrders.map((order) => {
               const isCooking = order.status === "COOKING";
 
               return (
@@ -244,8 +251,10 @@ export default function SellerDapurPage() {
                   </div>
                 </div>
               );
-            })
+            })}
+              </div>
           )}
+        </div>
         </div>
       </div>
 

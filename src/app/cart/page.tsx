@@ -169,59 +169,112 @@ export default function CartPage() {
     }, 1000);
   };
 
+  const renderCheckoutButton = () =>
+    paymentMethod === "SAJIPAY" ? (
+      <button
+        onClick={() => processCheckout("SAJIPAY")}
+        disabled={isStandClosed || isQueueFull || isProcessingPayment}
+        className={`w-full py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
+          isStandClosed || isQueueFull
+            ? "bg-foreground-secondary cursor-not-allowed opacity-60"
+            : !isBalanceSufficient
+            ? "bg-status-warning hover:bg-amber-600"
+            : "bg-primary hover:bg-primary-deep"
+        }`}
+      >
+        {isProcessingPayment ? (
+          <span>Memproses Pembayaran...</span>
+        ) : isStandClosed ? (
+          <span>Stan Tutup Sementara</span>
+        ) : isQueueFull ? (
+          <span>Antrean Penuh ({currentQueue}/{maxQueue})</span>
+        ) : !isBalanceSufficient ? (
+          <span>Top Up & Bayar Saldo</span>
+        ) : (
+          <>
+            <Wallet size={16} />
+            Bayar dengan SajiPay
+          </>
+        )}
+      </button>
+    ) : (
+      <button
+        onClick={() => {
+          if (isQueueFull) {
+            alert(`Antrean stan ${standName} sudah penuh (${currentQueue}/${maxQueue}). Silakan tunggu sampai antrean selesai.`);
+            return;
+          }
+          setIsQRISModalOpen(true);
+        }}
+        disabled={isStandClosed || isQueueFull || isProcessingPayment}
+        className={`w-full py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
+          isStandClosed || isQueueFull
+            ? "bg-foreground-secondary cursor-not-allowed opacity-60"
+            : "bg-primary hover:bg-primary-deep"
+        }`}
+      >
+        <QrCode size={16} />
+        {isQueueFull ? `Antrean Penuh (${currentQueue}/${maxQueue})` : "Bayar via QRIS"}
+      </button>
+    );
+
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       {/* Konten Scrollable */}
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground">
-              <ArrowLeft size={20} />
-            </Link>
-            <div>
-              <h1 className="font-bold text-foreground text-base">Keranjang Pesanan</h1>
-              <p className="text-[11px] text-primary flex items-center gap-1 font-semibold">
-                <Store size={12} /> {standName}
-              </p>
+        <div className="max-w-6xl mx-auto w-full md:px-6 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border flex items-center justify-between sticky md:static top-0 z-20">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="p-1 text-foreground-secondary hover:text-foreground">
+                <ArrowLeft size={20} />
+              </Link>
+              <div>
+                <h1 className="font-bold text-foreground text-base md:text-xl">Keranjang Pesanan</h1>
+                <p className="text-[11px] md:text-xs text-primary flex items-center gap-1 font-semibold">
+                  <Store size={12} /> {standName}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <button
-            onClick={clearCart}
-            className="text-[11px] text-status-danger font-semibold hover:underline"
-          >
-            Hapus Semua
-          </button>
-        </header>
+            <button
+              onClick={clearCart}
+              className="text-[11px] md:text-xs text-status-danger font-semibold hover:underline"
+            >
+              Hapus Semua
+            </button>
+          </header>
 
-        {/* Peringatan Jika Stan Sedang Tutup Sementara */}
-        {isStandClosed && (
-          <div className="mx-4 mt-3 p-3 bg-status-danger-soft border border-status-danger/30 rounded-card flex items-center gap-2.5 text-status-danger text-xs font-semibold">
-            <AlertCircle size={18} className="shrink-0" />
-            <span>
-              Stan <strong>{standName}</strong> sedang tutup sementara. Pesanan belum dapat diproses.
-            </span>
-          </div>
-        )}
+          <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start lg:mt-5">
+            {/* Kolom Kiri (Daftar Item & Peringatan) */}
+            <div className="lg:col-span-7">
+              {/* Peringatan Jika Stan Sedang Tutup Sementara */}
+              {isStandClosed && (
+                <div className="mx-4 md:mx-0 mt-3 lg:mt-0 p-3 bg-status-danger-soft border border-status-danger/30 rounded-card flex items-center gap-2.5 text-status-danger text-xs font-semibold">
+                  <AlertCircle size={18} className="shrink-0" />
+                  <span>
+                    Stan <strong>{standName}</strong> sedang tutup sementara. Pesanan belum dapat diproses.
+                  </span>
+                </div>
+              )}
 
-        {/* Peringatan Jika Antrean Stan Penuh */}
-        {!isStandClosed && isQueueFull && (
-          <div className="mx-4 mt-3 p-3 bg-status-warning-soft border border-[#D99A00]/40 rounded-card flex items-center gap-2.5 text-xs font-semibold">
-            <AlertCircle size={18} className="text-[#D99A00] shrink-0" />
-            <div>
-              <span className="font-bold text-[#D99A00] block">
-                Antrean Dapur Penuh ({currentQueue}/{maxQueue} Pesanan)
-              </span>
-              <span className="text-[11px] text-foreground-secondary font-normal">
-                Stan <strong>{standName}</strong> sedang menjeda order sementara demi menjaga ketepatan waktu masak.
-              </span>
-            </div>
-          </div>
-        )}
+              {/* Peringatan Jika Antrean Stan Penuh */}
+              {!isStandClosed && isQueueFull && (
+                <div className="mx-4 md:mx-0 mt-3 lg:mt-0 p-3 bg-status-warning-soft border border-[#D99A00]/40 rounded-card flex items-center gap-2.5 text-xs font-semibold">
+                  <AlertCircle size={18} className="text-[#D99A00] shrink-0" />
+                  <div>
+                    <span className="font-bold text-[#D99A00] block">
+                      Antrean Dapur Penuh ({currentQueue}/{maxQueue} Pesanan)
+                    </span>
+                    <span className="text-[11px] text-foreground-secondary font-normal">
+                      Stan <strong>{standName}</strong> sedang menjeda order sementara demi menjaga ketepatan waktu masak.
+                    </span>
+                  </div>
+                </div>
+              )}
 
-        {/* Daftar Item Menu di Keranjang */}
-        <div className="p-4 space-y-3">
+              {/* Daftar Item Menu di Keranjang */}
+              <div className="p-4 md:px-0 lg:pt-0 space-y-3">
           {items.map((cartItem, index) => {
             const itemKey =
               cartItem.id ||
@@ -292,11 +345,14 @@ export default function CartPage() {
                 </div>
               </div>
             );
-          })}
-        </div>
+              })}
+              </div>
+            </div>
 
-        {/* Ringkasan Pembayaran */}
-        <div className="mx-4 p-4 bg-surface rounded-card border border-border space-y-2.5 shadow-xs">
+            {/* Kolom Kanan (Ringkasan & Pembayaran - Sticky di Desktop) */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+              {/* Ringkasan Pembayaran */}
+              <div className="mx-4 md:mx-0 p-4 bg-surface rounded-card border border-border space-y-2.5 shadow-xs">
           <h4 className="font-bold text-foreground text-xs">Rincian Pembayaran</h4>
           <div className="flex justify-between text-xs text-foreground-secondary">
             <span>Subtotal Menu</span>
@@ -320,7 +376,7 @@ export default function CartPage() {
         </div>
 
         {/* Pilihan Metode Pembayaran (SajiPay vs QRIS) */}
-        <div className="mx-4 mt-4 space-y-2.5">
+        <div className="mx-4 md:mx-0 mt-4 lg:mt-0 space-y-2.5">
           <h4 className="font-bold text-foreground text-xs">Pilih Metode Pembayaran</h4>
 
           {/* Opsi 1: SajiPay (Saldo Mahasiswa) */}
@@ -410,11 +466,19 @@ export default function CartPage() {
               {paymentMethod === "QRIS" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
             </div>
           </div>
+          </div>
+
+          {/* Tombol Bayar Khusus Desktop di Panel Kanan */}
+          <div className="hidden lg:block pt-2">
+            {renderCheckoutButton()}
+          </div>
+        </div>
+          </div>
         </div>
       </div>
 
-      {/* Footer Tombol Bayar */}
-      <div className="p-4 bg-surface border-t border-border flex items-center justify-between gap-4 sticky bottom-16 z-20">
+      {/* Footer Tombol Bayar (Khusus Mobile & Tablet < lg) */}
+      <div className="lg:hidden p-4 bg-surface border-t border-border flex items-center justify-between gap-4 sticky bottom-16 md:bottom-0 z-20">
         <div>
           <span className="text-[10px] text-foreground-secondary block">Total Tagihan</span>
           <span className="text-base font-bold text-primary">
@@ -422,53 +486,9 @@ export default function CartPage() {
           </span>
         </div>
 
-        {paymentMethod === "SAJIPAY" ? (
-          <button
-            onClick={() => processCheckout("SAJIPAY")}
-            disabled={isStandClosed || isQueueFull || isProcessingPayment}
-            className={`flex-1 py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
-              isStandClosed || isQueueFull
-                ? "bg-foreground-secondary cursor-not-allowed opacity-60"
-                : !isBalanceSufficient
-                ? "bg-status-warning hover:bg-amber-600"
-                : "bg-primary hover:bg-primary-deep"
-            }`}
-          >
-            {isProcessingPayment ? (
-              <span>Memproses Pembayaran...</span>
-            ) : isStandClosed ? (
-              <span>Stan Tutup Sementara</span>
-            ) : isQueueFull ? (
-              <span>Antrean Penuh ({currentQueue}/{maxQueue})</span>
-            ) : !isBalanceSufficient ? (
-              <span>Top Up & Bayar Saldo</span>
-            ) : (
-              <>
-                <Wallet size={16} />
-                Bayar dengan SajiPay
-              </>
-            )}
-          </button>
-        ) : (
-          <button
-            onClick={() => {
-              if (isQueueFull) {
-                alert(`Antrean stan ${standName} sudah penuh (${currentQueue}/${maxQueue}). Silakan tunggu sampai antrean selesai.`);
-                return;
-              }
-              setIsQRISModalOpen(true);
-            }}
-            disabled={isStandClosed || isQueueFull || isProcessingPayment}
-            className={`flex-1 py-3 px-6 text-white font-bold text-xs rounded-pill shadow-md transition active:scale-95 flex items-center justify-center gap-2 ${
-              isStandClosed || isQueueFull
-                ? "bg-foreground-secondary cursor-not-allowed opacity-60"
-                : "bg-primary hover:bg-primary-deep"
-            }`}
-          >
-            <QrCode size={16} />
-            {isQueueFull ? `Antrean Penuh (${currentQueue}/${maxQueue})` : "Bayar via QRIS"}
-          </button>
-        )}
+        <div className="flex-1">
+          {renderCheckoutButton()}
+        </div>
       </div>
 
       <BottomNav />

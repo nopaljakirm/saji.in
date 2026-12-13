@@ -88,41 +88,45 @@ export default function SellerPenyerahanPage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex-1 mr-2">
-              <div className="flex items-center gap-1.5 mb-1">
-                <Store size={13} className="text-primary shrink-0" />
-                <select
-                  value={currentStand.id}
-                  onChange={(e) => {
-                    const chosen = stands.find((s) => s.id === e.target.value);
-                    switchSellerStand(e.target.value, chosen?.name);
-                  }}
-                  className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
-                >
-                  {stands.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+        <div className="max-w-6xl mx-auto w-full md:px-8 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20 shadow-xs md:shadow-none">
+            <div className="flex items-center justify-between">
+              <div className="flex-1 mr-2">
+                <div className="flex items-center gap-1.5 mb-1 md:hidden">
+                  <Store size={13} className="text-primary shrink-0" />
+                  <select
+                    value={currentStand.id}
+                    onChange={(e) => {
+                      const chosen = stands.find((s) => s.id === e.target.value);
+                      switchSellerStand(e.target.value, chosen?.name);
+                    }}
+                    className="bg-primary-soft text-primary-deep font-bold text-xs px-2 py-0.5 rounded-pill border border-primary/20 focus:outline-none cursor-pointer max-w-[220px] truncate"
+                  >
+                    {stands.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <h1 className="text-base md:text-xl font-bold text-foreground">
+                  Verifikasi Penyerahan Loker
+                </h1>
+                <p className="hidden md:block text-xs text-foreground-secondary mt-0.5">
+                  Konfirmasi pengambilan makanan di Smart Locker {currentStand.name}
+                </p>
               </div>
-              <h1 className="text-base font-bold text-foreground">
-                Verifikasi Penyerahan Loker
-              </h1>
-            </div>
 
-            <div className="w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
-              {currentStand.name.substring(0, 2).toUpperCase()}
+              <div className="md:hidden w-8 h-8 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
+                {currentStand.name.substring(0, 2).toUpperCase()}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        <div className="p-4 space-y-5">
-          {/* Form Input Verifikasi PIN Mahasiswa */}
-          <div className="p-4 bg-surface rounded-card border border-border shadow-xs">
+          <div className="p-4 md:px-0 md:pt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Form Input Verifikasi PIN Mahasiswa */}
+            <div className="lg:col-span-5 p-4 md:p-5 bg-surface rounded-card border border-border shadow-xs">
             <h2 className="text-xs font-bold text-foreground mb-1.5 flex items-center gap-1.5">
               <KeyRound size={14} className="text-primary" /> Input PIN / Scan Kode Pesanan
             </h2>
@@ -165,9 +169,9 @@ export default function SellerPenyerahanPage() {
           </div>
 
           {/* Inventaris Slot Rak Cerdas Saat Ini */}
-          <div>
+          <div className="lg:col-span-7">
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+              <h3 className="text-xs md:text-sm font-bold text-foreground flex items-center gap-1.5">
                 <Box size={14} className="text-primary" /> Makanan di Rak Cerdas Saat Ini
               </h3>
               <span className="text-[11px] font-semibold text-status-success">
@@ -180,7 +184,7 @@ export default function SellerPenyerahanPage() {
                 Tidak ada makanan yang sedang menunggu di rak.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3">
                 {rackOrders.map((order) => (
                   <div
                     key={order.id}
@@ -211,6 +215,7 @@ export default function SellerPenyerahanPage() {
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
 

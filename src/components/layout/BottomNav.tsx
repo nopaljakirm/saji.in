@@ -51,7 +51,7 @@ export default function BottomNav() {
   // NAVIGASI PENJUAL (SELLER)
   if (isSellerRoute) {
     return (
-      <nav className="h-16 bg-surface border-t border-border flex items-center justify-around px-2 z-30 shrink-0">
+      <nav className="md:hidden sticky bottom-0 h-16 bg-surface border-t border-border flex items-center justify-around px-2 z-30 shrink-0">
         <Link
           href="/seller/ringkasan"
           className={`flex flex-col items-center gap-1 transition ${
@@ -124,7 +124,7 @@ export default function BottomNav() {
 
   // NAVIGASI PEMBELI (MAHASISWA)
   return (
-    <nav className="h-16 bg-surface border-t border-border flex items-center justify-around px-2 z-30 shrink-0">
+    <nav className="md:hidden sticky bottom-0 h-16 bg-surface border-t border-border flex items-center justify-around px-2 z-30 shrink-0">
       <Link
         href="/"
         className={`flex flex-col items-center gap-1 transition ${

@@ -79,14 +79,16 @@ export default function ProfilePage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20">
-          <h1 className="font-bold text-foreground text-base">Profil Pengguna</h1>
-          <p className="text-[11px] text-foreground-secondary">Akun Mahasiswa Terdaftar FILKOM UB</p>
-        </header>
+        <div className="max-w-5xl mx-auto w-full md:px-6 md:py-6">
+          {/* Header */}
+          <header className="p-4 md:px-0 md:pt-0 md:pb-4 bg-surface md:bg-transparent border-b border-border sticky md:static top-0 z-20">
+            <h1 className="font-bold text-foreground text-base md:text-xl">Profil Pengguna</h1>
+            <p className="text-[11px] md:text-xs text-foreground-secondary">Akun Mahasiswa Terdaftar FILKOM UB</p>
+          </header>
 
-        <div className="p-4 space-y-4">
-          {/* Kartu Identitas Mahasiswa (Persis Figma) */}
+          <div className="p-4 md:px-0 md:pt-5 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
+            <div className="md:col-span-5 space-y-4">
+              {/* Kartu Identitas Mahasiswa (Persis Figma) */}
           <div className="p-4 bg-surface rounded-card border border-border shadow-xs flex items-center gap-3.5">
             <div className="w-14 h-14 bg-gradient-to-br from-primary to-primary-deep text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
               {activeBuyer.name
@@ -138,7 +140,18 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Pengaturan Akun & Preferensi (Persis Figma) */}
+              {/* Tombol Keluar (Tampil di Kolom Kiri pada Desktop) */}
+              <button
+                onClick={handleLogout}
+                className="hidden md:flex w-full py-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/30 transition items-center justify-center gap-2"
+              >
+                <LogOut size={14} />
+                <span>Keluar dari Akun</span>
+              </button>
+            </div>
+
+            <div className="md:col-span-7 space-y-4">
+              {/* Pengaturan Akun & Preferensi (Persis Figma) */}
           <div className="bg-surface rounded-card border border-border shadow-xs overflow-hidden">
             <div className="p-3.5 border-b border-border/50 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -194,14 +207,16 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Tombol Keluar dari Akun */}
+          {/* Tombol Keluar dari Akun (Khusus Mobile) */}
           <button
             onClick={handleLogout}
-            className="w-full py-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/30 transition flex items-center justify-center gap-2"
+            className="md:hidden w-full py-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/30 transition flex items-center justify-center gap-2"
           >
             <LogOut size={14} />
             <span>Keluar dari Akun</span>
           </button>
+            </div>
+          </div>
         </div>
       </div>
 

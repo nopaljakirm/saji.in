@@ -75,95 +75,106 @@ export default function HomePage() {
   return (
     <div className="flex-1 flex flex-col justify-between min-h-screen">
       <div className="flex-1 pb-6 overflow-y-auto no-scrollbar">
-        {/* Header App Mahasiswa */}
-        <header className="p-4 bg-surface border-b border-border sticky top-0 z-20">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-primary">
-                <MapPin size={12} />
-                <span>Kantin Gedung F • FILKOM UB</span>
+        <div className="max-w-6xl mx-auto w-full md:px-6">
+          {/* Header App Mahasiswa */}
+          <header className="p-4 md:px-0 md:pt-6 md:pb-2 bg-surface md:bg-transparent border-b md:border-b-0 border-border sticky md:static top-0 z-20">
+            <div className="md:flex md:items-center md:justify-between md:gap-6">
+              <div className="flex items-center justify-between mb-3 md:mb-0">
+                <div>
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-primary md:hidden">
+                    <MapPin size={12} />
+                    <span>Kantin Gedung F • FILKOM UB</span>
+                  </div>
+                  <h1 className="text-base md:text-xl font-bold text-foreground mt-0.5">
+                    Halo, {activeBuyer?.name?.split(" ")[0] || "Mahasiswa"} 👋
+                  </h1>
+                  <p className="hidden md:block text-xs text-foreground-secondary mt-0.5">
+                    Pilih stan favoritmu di Kantin FILKOM dan pesan tanpa antre
+                  </p>
+                </div>
+
+                {/* Pill Saldo SajiPay (Mobile saja, di desktop sudah ada di Top Navbar) */}
+                <Link
+                  href="/profile"
+                  className="md:hidden bg-primary-soft border border-primary/20 px-3 py-1.5 rounded-pill shadow-xs flex items-center gap-1.5 hover:bg-primary-soft/80 transition"
+                  title="Saldo SajiPay Mahasiswa"
+                >
+                  <Wallet size={14} className="text-primary" />
+                  <div className="text-right">
+                    <span className="text-[11px] font-bold text-primary-deep block leading-tight font-mono">
+                      Rp {(activeBuyer?.balance || 0).toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                </Link>
               </div>
-              <h1 className="text-base font-bold text-foreground mt-0.5">
-                Halo, {activeBuyer?.name?.split(" ")[0] || "Mahasiswa"} 👋
-              </h1>
+
+              {/* Kolom Pencarian */}
+              <div className="relative mt-2 md:mt-0 md:w-80 lg:w-96">
+                <Search className="absolute left-3.5 top-3 text-foreground-secondary" size={16} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Mau makan apa di kantin hari ini?"
+                  className="w-full pl-9 pr-4 py-2.5 text-xs bg-background md:bg-surface rounded-pill border border-border focus:outline-none focus:border-primary transition shadow-2xs"
+                />
+              </div>
             </div>
+          </header>
 
-            {/* Pill Saldo SajiPay (Klik untuk langsung ke Profil/TopUp) */}
-            <Link
-              href="/profile"
-              className="bg-primary-soft border border-primary/20 px-3 py-1.5 rounded-pill shadow-xs flex items-center gap-1.5 hover:bg-primary-soft/80 transition"
-              title="Saldo SajiPay Mahasiswa"
-            >
-              <Wallet size={14} className="text-primary" />
-              <div className="text-right">
-                <span className="text-[11px] font-bold text-primary-deep block leading-tight font-mono">
-                  Rp {(activeBuyer?.balance || 0).toLocaleString("id-ID")}
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          {/* Kolom Pencarian */}
-          <div className="relative mt-2">
-            <Search className="absolute left-3.5 top-3 text-foreground-secondary" size={16} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Mau makan apa di kantin hari ini?"
-              className="w-full pl-9 pr-4 py-2.5 text-xs bg-background rounded-pill border border-border focus:outline-none focus:border-primary transition"
-            />
-          </div>
-        </header>
-
-        {/* Banner Smart Canteen */}
-        <div className="mx-4 mt-4 p-4 bg-gradient-to-r from-primary to-primary-deep rounded-card text-white shadow-md relative overflow-hidden">
-          <div className="relative z-10 max-w-[70%]">
-            <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-xs text-[10px] font-bold px-2 py-0.5 rounded-pill mb-1.5">
-              <Sparkles size={10} /> Smart Locker Ready
-            </span>
-            <h2 className="text-sm font-bold leading-snug">Pesan & Bayar QRIS, Ambil di Rak Tanpa Antre!</h2>
-          </div>
-          <UtensilsCrossed
-            className="absolute -right-3 -bottom-3 text-white/15 rotate-12"
-            size={100}
-          />
-        </div>
-
-        {/* Pilihan Stan Kantin FILKOM (Pemisahan Stand yang Jelas) */}
-        <div className="mt-5">
-          <div className="px-4 flex items-center justify-between mb-3">
-            <div>
-              <h3 className="font-bold text-foreground text-sm">Pilihan Stan Kantin</h3>
-              <p className="text-[11px] text-foreground-secondary">
-                Pilih stan untuk melihat menu khusus stan tersebut
+          {/* Banner Smart Canteen */}
+          <div className="mx-4 md:mx-0 mt-4 p-4 md:p-6 bg-gradient-to-r from-primary to-primary-deep rounded-card text-white shadow-md relative overflow-hidden">
+            <div className="relative z-10 max-w-[70%] md:max-w-lg">
+              <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-xs text-[10px] md:text-xs font-bold px-2.5 py-0.5 rounded-pill mb-1.5">
+                <Sparkles size={10} /> Smart Locker Ready
+              </span>
+              <h2 className="text-sm md:text-xl font-bold leading-snug">
+                Pesan & Bayar QRIS, Ambil di Rak Tanpa Antre!
+              </h2>
+              <p className="hidden md:block text-xs text-white/85 mt-1">
+                Pesananmu langsung masuk ke Dapur KDS stan terkait dan siap diambil di Smart Locker menggunakan PIN 4 digit.
               </p>
             </div>
-            {selectedStandId !== "all" ? (
-              <button
-                onClick={() => setSelectedStandId("all")}
-                className="text-[11px] text-primary font-bold hover:underline"
-              >
-                Lihat Semua
-              </button>
-            ) : (
-              <span className="text-[11px] text-foreground-secondary font-medium">
-                {stands.filter((s) => s.isOpen).length} Stan Buka
-              </span>
-            )}
+            <UtensilsCrossed
+              className="absolute -right-3 -bottom-3 text-white/15 rotate-12 md:w-36 md:h-36"
+              size={100}
+            />
           </div>
 
-          {/* Kartu Visual Stan (Horizontal Scroll Card) */}
-          <div className="flex gap-3 overflow-x-auto px-4 no-scrollbar pb-2">
-            {/* Tombol Opsi Semua Stan */}
-            <button
-              onClick={() => setSelectedStandId("all")}
-              className={`flex flex-col items-center justify-center p-3 rounded-card border transition shrink-0 w-24 text-center ${
-                selectedStandId === "all"
-                  ? "bg-primary text-white border-primary shadow-sm"
-                  : "bg-surface border-border text-foreground hover:bg-background"
-              }`}
-            >
+          {/* Pilihan Stan Kantin FILKOM (Pemisahan Stand yang Jelas) */}
+          <div className="mt-5 md:mt-7">
+            <div className="px-4 md:px-0 flex items-center justify-between mb-3">
+              <div>
+                <h3 className="font-bold text-foreground text-sm md:text-base">Pilihan Stan Kantin</h3>
+                <p className="text-[11px] md:text-xs text-foreground-secondary">
+                  Pilih stan untuk melihat menu khusus stan tersebut
+                </p>
+              </div>
+              {selectedStandId !== "all" ? (
+                <button
+                  onClick={() => setSelectedStandId("all")}
+                  className="text-[11px] md:text-xs text-primary font-bold hover:underline"
+                >
+                  Lihat Semua
+                </button>
+              ) : (
+                <span className="text-[11px] md:text-xs text-foreground-secondary font-medium">
+                  {stands.filter((s) => s.isOpen).length} Stan Buka
+                </span>
+              )}
+            </div>
+
+            {/* Kartu Visual Stan (Horizontal Scroll di Mobile, Grid di Desktop) */}
+            <div className="flex gap-3 overflow-x-auto px-4 no-scrollbar pb-2 md:grid md:grid-cols-3 lg:grid-cols-5 md:overflow-visible md:px-0 md:gap-4">
+              {/* Tombol Opsi Semua Stan */}
+              <button
+                onClick={() => setSelectedStandId("all")}
+                className={`flex flex-col items-center justify-center p-3 rounded-card border transition shrink-0 w-24 md:w-auto text-center ${
+                  selectedStandId === "all"
+                    ? "bg-primary text-white border-primary shadow-sm"
+                    : "bg-surface border-border text-foreground hover:bg-background"
+                }`}
+              >
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center mb-1.5 ${
                   selectedStandId === "all" ? "bg-white/20 text-white" : "bg-primary-soft text-primary"
@@ -184,7 +195,7 @@ export default function HomePage() {
                 <div
                   key={stand.id}
                   onClick={() => setSelectedStandId(stand.id)}
-                  className={`p-2.5 rounded-card border transition shrink-0 w-44 cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+                  className={`p-2.5 rounded-card border transition shrink-0 w-44 md:w-auto cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                     isSelected
                       ? "bg-primary-soft/40 border-primary shadow-md ring-1 ring-primary"
                       : "bg-surface border-border hover:border-primary/40 shadow-xs"
@@ -238,7 +249,7 @@ export default function HomePage() {
 
         {/* Banner Filter Stan Aktif (Menegaskan Stan yang Sedang Dilihat) */}
         {selectedStandId !== "all" && (
-          <div className="mx-4 mt-3 p-3 bg-primary-soft/70 border border-primary/30 rounded-card flex items-center justify-between animate-fadeIn">
+          <div className="mx-4 md:mx-0 mt-3 p-3 bg-primary-soft/70 border border-primary/30 rounded-card flex items-center justify-between animate-fadeIn">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
                 <Store size={15} />
@@ -263,9 +274,9 @@ export default function HomePage() {
         )}
 
         {/* Katalog Menu Makanan & Minuman */}
-        <div className="mt-5 px-4">
+        <div className="mt-5 md:mt-7 px-4 md:px-0">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-foreground text-sm">
+            <h3 className="font-bold text-foreground text-sm md:text-base">
               {selectedStandId === "all"
                 ? "Daftar Menu Kantin"
                 : `Menu di ${stands.find((s) => s.id === selectedStandId)?.name}`}
@@ -275,7 +286,7 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             {filteredMenuItems.map((item) => {
               const stand = stands.find((s) => s.id === item.standId);
               const isStandClosed = stand ? !stand.isOpen : false;
@@ -372,10 +383,11 @@ export default function HomePage() {
             })}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Bagian Bawah: Floating Banner Pesanan Aktif & Bottom Navigation */}
-      <div className="sticky bottom-0 z-30 bg-background/80 backdrop-blur-md pt-2">
+      <div className="sticky bottom-0 z-30 bg-background/80 backdrop-blur-md pt-2 md:bg-transparent md:backdrop-blur-none md:pointer-events-none md:pt-0 md:pb-4">
         <ActiveOrderPill />
         <BottomNav />
       </div>
