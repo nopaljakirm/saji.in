@@ -18,6 +18,8 @@ interface StandState {
     settings: { estimatedTime?: string; maxQueue?: number }
   ) => void;
   addStand: (stand: Stand) => void;
+  updateStand: (standId: string, updates: Partial<Stand>) => void;
+  deleteStand: (standId: string) => void;
   addMenuItem: (menu: ExtendedMenuItem) => void;
   updateMenuItem: (menuId: string, updates: Partial<ExtendedMenuItem>) => void;
   decrementStock: (purchasedItems: { menuItemId: string; quantity: number }[]) => void;
@@ -53,6 +55,18 @@ export const useStandStore = create<StandState>()(
 
       addStand: (stand) => {
         set({ stands: [...get().stands, stand] });
+      },
+
+      updateStand: (standId, updates) => {
+        set({
+          stands: get().stands.map((s) => (s.id === standId ? { ...s, ...updates } : s)),
+        });
+      },
+
+      deleteStand: (standId) => {
+        set({
+          stands: get().stands.filter((s) => s.id !== standId),
+        });
       },
 
       addMenuItem: (menu) => {

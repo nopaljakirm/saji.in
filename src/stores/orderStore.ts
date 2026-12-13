@@ -14,7 +14,7 @@ interface OrderState {
     paymentMethod?: "SAJIPAY" | "QRIS"
   ) => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus, rackSlot?: string) => void;
-  cancelOrder: (orderId: string) => void;
+  cancelOrder: (orderId: string, force?: boolean) => void;
   verifyPickupPin: (orderId: string, pin: string) => boolean;
   getOrderById: (orderId: string) => Order | undefined;
   getOrdersByBuyer: (buyerId: string) => Order[];
@@ -81,7 +81,7 @@ export const useOrderStore = create<OrderState>()(
         set({ orders: updated });
       },
 
-      cancelOrder: (orderId) => {
+      cancelOrder: (orderId, force = false) => {
         const now = new Date();
         const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now
           .getMinutes()
@@ -89,10 +89,15 @@ export const useOrderStore = create<OrderState>()(
           .padStart(2, "0")} WIB`;
 
         const updated = get().orders.map((o) => {
-          if (o.id === orderId && o.status === "COOKING") {
+          const canCancel = force
+            ? o.status === "COOKING" || o.status === "READY_IN_RACK" || o.status === "PENDING_PAYMENT"
+            : o.status === "COOKING";
+
+          if (o.id === orderId && canCancel) {
             return {
               ...o,
               status: "CANCELLED" as OrderStatus,
+              rackSlot: undefined,
               updatedAt: timeStr,
             };
           }

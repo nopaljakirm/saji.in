@@ -54,6 +54,8 @@ export default function LoginPage() {
     login(loginIdentifier, loginRole, selectedLoginStandId);
     if (loginRole === "BUYER") {
       router.push("/");
+    } else if (loginRole === "ADMIN") {
+      router.push("/admin/ringkasan");
     } else {
       router.push("/seller/ringkasan");
     }
@@ -132,6 +134,12 @@ export default function LoginPage() {
                   Kelola Kitchen Display System (KDS), atur batas antrean dapur, dan verifikasi loker cerdas dengan cepat.
                 </p>
               </div>
+              <div className="p-3.5 bg-white/15 backdrop-blur-xs rounded-card border border-white/20">
+                <p className="text-xs font-bold">🛡️ Untuk Admin Pengelola</p>
+                <p className="text-[11px] text-white/85 mt-0.5">
+                  Pantau omzet global, kelola operasional seluruh stan, awasi slot Smart Locker, dan tangani refund komplain.
+                </p>
+              </div>
             </div>
 
             <UtensilsCrossed
@@ -193,14 +201,14 @@ export default function LoginPage() {
               <label className="text-[11px] font-bold text-foreground block mb-1.5">
                 Pilih Akun Sebagai:
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     setLoginRole("BUYER");
                     setLoginIdentifier("alif.raditya@student.ub.ac.id");
                   }}
-                  className={`p-2.5 rounded-card border text-left text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`p-2 rounded-card border text-center text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition ${
                     loginRole === "BUYER"
                       ? "border-primary bg-primary-soft text-primary-deep"
                       : "border-border text-foreground-secondary hover:bg-background"
@@ -216,17 +224,40 @@ export default function LoginPage() {
                     setLoginRole("SELLER");
                     setLoginIdentifier("busiti.filkom@gmail.com");
                   }}
-                  className={`p-2.5 rounded-card border text-left text-xs font-semibold flex items-center gap-2 transition ${
+                  className={`p-2 rounded-card border text-center text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition ${
                     loginRole === "SELLER"
                       ? "border-primary bg-primary-soft text-primary-deep"
                       : "border-border text-foreground-secondary hover:bg-background"
                   }`}
                 >
                   <Store size={16} className={loginRole === "SELLER" ? "text-primary" : ""} />
-                  <span>Mitra Penjual</span>
+                  <span>Penjual</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginRole("ADMIN");
+                    setLoginIdentifier("admin.kantin@filkom.ub.ac.id");
+                  }}
+                  className={`p-2 rounded-card border text-center text-[11px] font-semibold flex flex-col items-center justify-center gap-1 transition ${
+                    loginRole === "ADMIN"
+                      ? "border-foreground bg-foreground text-white"
+                      : "border-border text-foreground-secondary hover:bg-background"
+                  }`}
+                >
+                  <ShieldCheck size={16} />
+                  <span>Admin</span>
                 </button>
               </div>
             </div>
+
+            {loginRole === "ADMIN" && (
+              <div className="p-2.5 bg-background rounded-card border border-border text-[11px] text-foreground-secondary flex items-center gap-2">
+                <ShieldCheck size={15} className="text-foreground shrink-0" />
+                <span>Masuk sebagai Pengelola Kantin FILKOM (kontrol seluruh stan, loker & refund).</span>
+              </div>
+            )}
 
             {/* Pilihan Stan Jika Login Sebagai Mitra Penjual */}
             {loginRole === "SELLER" && (
@@ -300,16 +331,26 @@ export default function LoginPage() {
               <span className="text-[10px] text-foreground-secondary block mb-2 font-medium">
                 Pintasan Demo Instan (Pengujian Mandiri):
               </span>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     login("alif.raditya@student.ub.ac.id", "BUYER");
                     router.push("/");
                   }}
-                  className="py-1.5 px-1 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
+                  className="py-1.5 px-2 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
                 >
                   🎓 Mahasiswa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    login("admin.kantin@filkom.ub.ac.id", "ADMIN");
+                    router.push("/admin/ringkasan");
+                  }}
+                  className="py-1.5 px-2 bg-foreground/5 hover:bg-foreground hover:text-white text-[10px] font-semibold rounded border border-border transition text-center"
+                >
+                  🛡️ Admin Kantin
                 </button>
                 <button
                   type="button"
@@ -317,7 +358,7 @@ export default function LoginPage() {
                     login("geprek.filkom@gmail.com", "SELLER", "stand-1");
                     router.push("/seller/ringkasan");
                   }}
-                  className="py-1.5 px-1 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
+                  className="py-1.5 px-2 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
                 >
                   🍗 Stan 01 (Geprek)
                 </button>
@@ -327,7 +368,7 @@ export default function LoginPage() {
                     login("baratie.filkom@gmail.com", "SELLER", "stand-3");
                     router.push("/seller/ringkasan");
                   }}
-                  className="py-1.5 px-1 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
+                  className="py-1.5 px-2 bg-background hover:bg-primary-soft hover:text-primary text-[10px] font-semibold rounded border border-border transition text-center"
                 >
                   ☕ Stan 03 (Baratie)
                 </button>

@@ -10,6 +10,7 @@ interface AuthState {
   currentUser: ExtendedUser | null;
   buyerUser: ExtendedUser | null;
   sellerUser: ExtendedUser | null;
+  adminUser: ExtendedUser | null;
   isAuthenticated: boolean;
   isHydrated: boolean;
   setHasHydrated: (status: boolean) => void;
@@ -18,6 +19,7 @@ interface AuthState {
   registerBuyer: (data: { name: string; email: string; nim: string; faculty: string }) => void;
   registerSeller: (data: { name: string; email: string; standName: string; standLocation: string; category: string }) => string;
   topUpBalance: (amount: number) => void;
+  refundBuyerBalance: (buyerId: string, amount: number) => void;
   deductBalance: (amount: number) => boolean;
   updateAllergies: (allergies: string[]) => void;
   logout: () => void;
@@ -30,6 +32,7 @@ export const useAuthStore = create<AuthState>()(
       currentUser: null,
       buyerUser: null,
       sellerUser: null,
+      adminUser: null,
       isAuthenticated: false,
       isHydrated: false,
 
@@ -38,7 +41,21 @@ export const useAuthStore = create<AuthState>()(
       },
 
       login: (email, role, targetStandId) => {
-        if (role === "BUYER") {
+        if (role === "ADMIN") {
+          const admin: ExtendedUser = {
+            id: "user-admin-1",
+            name: "Admin Kantin FILKOM",
+            email: email || "admin.kantin@filkom.ub.ac.id",
+            role: "ADMIN",
+            faculty: "Pengelola Kantin FILKOM UB",
+          };
+          set({
+            adminUser: admin,
+            currentUser: admin,
+            isAuthenticated: true,
+          });
+          return true;
+        } else if (role === "BUYER") {
           const buyer: ExtendedUser = {
             id: "user-buyer-1",
             name: "Alif Raditya Pratama",
@@ -143,6 +160,22 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
+      refundBuyerBalance: (buyerId, amount) => {
+        const buyer = get().buyerUser;
+        const curr = get().currentUser;
+        if (buyer && buyer.id === buyerId) {
+          const updatedBuyer = { ...buyer, balance: (buyer.balance || 0) + amount };
+          set({
+            buyerUser: updatedBuyer,
+            currentUser: curr?.id === buyerId ? updatedBuyer : curr,
+          });
+        } else if (curr && curr.role === "BUYER" && curr.id === buyerId) {
+          set({
+            currentUser: { ...curr, balance: (curr.balance || 0) + amount },
+          });
+        }
+      },
+
       deductBalance: (amount) => {
         const user = get().buyerUser || get().currentUser;
         if (user && (user.balance || 0) >= amount) {
@@ -174,7 +207,13 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ currentUser: null, isAuthenticated: false, buyerUser: null, sellerUser: null });
+        set({
+          currentUser: null,
+          isAuthenticated: false,
+          buyerUser: null,
+          sellerUser: null,
+          adminUser: null,
+        });
       },
     }),
     {
@@ -197,6 +236,7 @@ if (typeof window !== "undefined") {
             currentUser: parsed.state.currentUser,
             buyerUser: parsed.state.buyerUser,
             sellerUser: parsed.state.sellerUser,
+            adminUser: parsed.state.adminUser,
             isAuthenticated: parsed.state.isAuthenticated,
           });
         }

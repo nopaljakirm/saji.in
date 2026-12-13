@@ -17,6 +17,8 @@ import {
   PackageCheck,
   Store,
   ShoppingCart,
+  Box,
+  Receipt,
 } from "lucide-react";
 
 export default function BottomNav() {
@@ -34,8 +36,9 @@ export default function BottomNav() {
   // Jangan tampilkan di halaman login
   if (pathname === "/login") return null;
 
-  // RUTE KETAT: Jika URL diawali /seller, PASTI tampilkan navbar penjual
+  // RUTE KETAT: Pisahkan navigasi Penjual (/seller), Admin (/admin), dan Pembeli
   const isSellerRoute = pathname.startsWith("/seller");
+  const isAdminRoute = pathname.startsWith("/admin");
 
   const cartCount = isMounted ? getTotalItems() : 0;
   const currentBuyerId = buyerUser?.id || (currentUser?.role === "BUYER" ? currentUser.id : null);
@@ -47,6 +50,82 @@ export default function BottomNav() {
   const pendingCookingCount = isMounted
     ? orders.filter((o) => o.standId === currentStandId && o.status === "COOKING").length
     : 0;
+
+  const occupiedLockersCount = isMounted
+    ? orders.filter((o) => o.status === "READY_IN_RACK").length
+    : 0;
+  const activeGlobalOrdersCount = isMounted
+    ? orders.filter((o) => o.status === "COOKING" || o.status === "READY_IN_RACK").length
+    : 0;
+
+  // NAVIGASI ADMIN (PENGELOLA KANTIN)
+  if (isAdminRoute) {
+    return (
+      <nav className="md:hidden sticky bottom-0 h-16 bg-surface border-t border-border flex items-center justify-around px-2 z-30 shrink-0">
+        <Link
+          href="/admin/ringkasan"
+          className={`flex flex-col items-center gap-1 transition ${
+            pathname === "/admin/ringkasan"
+              ? "text-primary font-semibold"
+              : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <LayoutDashboard size={20} />
+          <span className="text-[10px]">Ringkasan</span>
+        </Link>
+
+        <Link
+          href="/admin/stan"
+          className={`flex flex-col items-center gap-1 transition ${
+            pathname === "/admin/stan"
+              ? "text-primary font-semibold"
+              : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <Store size={20} />
+          <span className="text-[10px]">Stan</span>
+        </Link>
+
+        <Link
+          href="/admin/loker"
+          className={`flex flex-col items-center gap-1 relative transition ${
+            pathname === "/admin/loker"
+              ? "text-primary font-semibold"
+              : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <div className="relative">
+            <Box size={20} />
+            {occupiedLockersCount > 0 && (
+              <span className="absolute -top-1 -right-2 bg-status-success text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                {occupiedLockersCount}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px]">Loker</span>
+        </Link>
+
+        <Link
+          href="/admin/transaksi"
+          className={`flex flex-col items-center gap-1 relative transition ${
+            pathname === "/admin/transaksi"
+              ? "text-primary font-semibold"
+              : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <div className="relative">
+            <Receipt size={20} />
+            {activeGlobalOrdersCount > 0 && (
+              <span className="absolute -top-1 -right-2 bg-primary text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                {activeGlobalOrdersCount}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px]">Transaksi</span>
+        </Link>
+      </nav>
+    );
+  }
 
   // NAVIGASI PENJUAL (SELLER)
   if (isSellerRoute) {

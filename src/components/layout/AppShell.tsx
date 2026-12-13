@@ -21,6 +21,9 @@ import {
   Wallet,
   LogOut,
   MapPin,
+  Box,
+  Receipt,
+  ShieldCheck,
 } from "lucide-react";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -32,19 +35,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     () => false
   );
 
-  const { currentUser, buyerUser, sellerUser, switchSellerStand, logout } = useAuthStore();
+  const { currentUser, buyerUser, sellerUser, adminUser, switchSellerStand, logout } = useAuthStore();
   const { getActiveOrdersForBuyer, orders } = useOrderStore();
   const { getTotalItems } = useCartStore();
   const { stands } = useStandStore();
 
   const isLoginRoute = pathname === "/login";
   const isSellerRoute = pathname.startsWith("/seller");
+  const isAdminRoute = pathname.startsWith("/admin");
 
   const cartCount = isMounted ? getTotalItems() : 0;
   const activeBuyer = buyerUser || (currentUser?.role === "BUYER" ? currentUser : null);
   const activeOrders = isMounted && activeBuyer ? getActiveOrdersForBuyer(activeBuyer.id) : [];
 
   const activeSeller = sellerUser || (currentUser?.role === "SELLER" ? currentUser : null);
+  const activeAdmin = adminUser || (currentUser?.role === "ADMIN" ? currentUser : null);
   const currentStandId = activeSeller?.standId || "stand-1";
   const currentStand = stands.find((s) => s.id === currentStandId) || stands[0];
 
@@ -55,7 +60,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     ? orders.filter((o) => o.standId === currentStandId && o.status === "READY_IN_RACK").length
     : 0;
 
-  const handleSellerLogout = () => {
+  const occupiedLockersCount = isMounted
+    ? orders.filter((o) => o.status === "READY_IN_RACK").length
+    : 0;
+  const activeGlobalOrdersCount = isMounted
+    ? orders.filter((o) => o.status === "COOKING" || o.status === "READY_IN_RACK").length
+    : 0;
+  const openStandsCount = isMounted ? stands.filter((s) => s.isOpen).length : 0;
+
+  const handleDashboardLogout = () => {
     logout();
     router.replace("/login");
   };
@@ -71,45 +84,78 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Rute Penjual (/seller/*): Mobile tetap 430px + BottomNav, Desktop Left Sidebar + Workspace
-  if (isSellerRoute) {
-    const sellerNavItems = [
-      {
-        href: "/seller/ringkasan",
-        label: "Ringkasan",
-        icon: LayoutDashboard,
-        badge: 0,
-        badgeTone: "primary",
-      },
-      {
-        href: "/seller/dapur",
-        label: "Dapur KDS",
-        icon: ChefHat,
-        badge: pendingCookingCount,
-        badgeTone: "primary",
-      },
-      {
-        href: "/seller/penyerahan",
-        label: "Penyerahan Loker",
-        icon: PackageCheck,
-        badge: readyInRackCount,
-        badgeTone: "success",
-      },
-      {
-        href: "/seller/menu",
-        label: "Menu & Stok",
-        icon: UtensilsCrossed,
-        badge: 0,
-        badgeTone: "primary",
-      },
-      {
-        href: "/seller/stand",
-        label: "Pengaturan Stan",
-        icon: Store,
-        badge: 0,
-        badgeTone: "primary",
-      },
-    ];
+  // Rute Dashboard Penjual (/seller/*) dan Admin (/admin/*): Mobile 430px + BottomNav, Desktop Left Sidebar
+  if (isSellerRoute || isAdminRoute) {
+    const navItems = isAdminRoute
+      ? [
+          {
+            href: "/admin/ringkasan",
+            label: "Ringkasan Kantin",
+            icon: LayoutDashboard,
+            badge: 0,
+            badgeTone: "primary",
+          },
+          {
+            href: "/admin/stan",
+            label: "Kelola Stan",
+            icon: Store,
+            badge: isMounted ? stands.length : 0,
+            badgeTone: "primary",
+          },
+          {
+            href: "/admin/loker",
+            label: "Smart Locker",
+            icon: Box,
+            badge: occupiedLockersCount,
+            badgeTone: "success",
+          },
+          {
+            href: "/admin/transaksi",
+            label: "Semua Transaksi",
+            icon: Receipt,
+            badge: activeGlobalOrdersCount,
+            badgeTone: "primary",
+          },
+        ]
+      : [
+          {
+            href: "/seller/ringkasan",
+            label: "Ringkasan",
+            icon: LayoutDashboard,
+            badge: 0,
+            badgeTone: "primary",
+          },
+          {
+            href: "/seller/dapur",
+            label: "Dapur KDS",
+            icon: ChefHat,
+            badge: pendingCookingCount,
+            badgeTone: "primary",
+          },
+          {
+            href: "/seller/penyerahan",
+            label: "Penyerahan Loker",
+            icon: PackageCheck,
+            badge: readyInRackCount,
+            badgeTone: "success",
+          },
+          {
+            href: "/seller/menu",
+            label: "Menu & Stok",
+            icon: UtensilsCrossed,
+            badge: 0,
+            badgeTone: "primary",
+          },
+          {
+            href: "/seller/stand",
+            label: "Pengaturan Stan",
+            icon: Store,
+            badge: 0,
+            badgeTone: "primary",
+          },
+        ];
+
+    const sidebarUser = isAdminRoute ? activeAdmin : activeSeller;
 
     return (
       <div className="min-h-screen bg-[#F8F7F4] flex justify-center md:block">
@@ -118,22 +164,61 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-surface border-r border-border sticky top-0 h-screen z-30">
             {/* Brand Header Sidebar */}
             <div className="p-5 border-b border-border flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary text-white rounded-card flex items-center justify-center shadow-sm shrink-0">
-                <UtensilsCrossed size={20} />
+              <div
+                className={`w-10 h-10 text-white rounded-card flex items-center justify-center shadow-sm shrink-0 ${
+                  isAdminRoute ? "bg-foreground" : "bg-primary"
+                }`}
+              >
+                {isAdminRoute ? <ShieldCheck size={20} /> : <UtensilsCrossed size={20} />}
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-base text-foreground tracking-tight">Saji.in</span>
-                  <span className="text-[10px] font-bold bg-primary-soft text-primary-deep px-2 py-0.5 rounded-pill">
-                    Mitra
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-pill ${
+                      isAdminRoute
+                        ? "bg-foreground text-white"
+                        : "bg-primary-soft text-primary-deep"
+                    }`}
+                  >
+                    {isAdminRoute ? "Admin" : "Mitra"}
                   </span>
                 </div>
-                <p className="text-[11px] text-foreground-secondary">Dashboard Kantin FILKOM</p>
+                <p className="text-[11px] text-foreground-secondary">
+                  {isAdminRoute ? "Pengelola Kantin FILKOM" : "Dashboard Kantin FILKOM"}
+                </p>
               </div>
             </div>
 
-            {/* Pemilih Stan Aktif di Sidebar */}
-            {isMounted && currentStand && (
+            {/* Kartu Status Sidebar (Admin Global Snapshot vs Seller Stand Switcher) */}
+            {isMounted && isAdminRoute && (
+              <div className="p-4 border-b border-border bg-background/50 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-secondary">
+                    Status Ekosistem
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-pill bg-status-success-soft text-status-success">
+                    Live Monitor
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <div className="p-2 bg-surface rounded-card border border-border">
+                    <span className="text-[10px] text-foreground-secondary block">Stan Buka</span>
+                    <span className="text-xs font-extrabold text-foreground">
+                      {openStandsCount}/{stands.length}
+                    </span>
+                  </div>
+                  <div className="p-2 bg-surface rounded-card border border-border">
+                    <span className="text-[10px] text-foreground-secondary block">Loker Terisi</span>
+                    <span className="text-xs font-extrabold text-status-success">
+                      {occupiedLockersCount}/12
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isMounted && !isAdminRoute && currentStand && (
               <div className="p-4 border-b border-border bg-background/50 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-secondary">
@@ -173,7 +258,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Menu Navigasi Sidebar */}
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-              {sellerNavItems.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
 
@@ -205,24 +290,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
 
-            {/* Footer Akun Penjual */}
+            {/* Footer Akun */}
             <div className="p-4 border-t border-border bg-background/40 space-y-2.5">
-              {isMounted && activeSeller && (
+              {isMounted && sidebarUser && (
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-primary-soft text-primary-deep font-bold text-xs flex items-center justify-center shrink-0">
-                    {activeSeller.name.substring(0, 2).toUpperCase()}
+                  <div
+                    className={`w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
+                      isAdminRoute
+                        ? "bg-foreground text-white"
+                        : "bg-primary-soft text-primary-deep"
+                    }`}
+                  >
+                    {sidebarUser.name.substring(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground truncate">{activeSeller.name}</p>
+                    <p className="text-xs font-bold text-foreground truncate">{sidebarUser.name}</p>
                     <p className="text-[10px] text-foreground-secondary truncate">
-                      {activeSeller.email}
+                      {sidebarUser.email}
                     </p>
                   </div>
                 </div>
               )}
 
               <button
-                onClick={handleSellerLogout}
+                onClick={handleDashboardLogout}
                 className="w-full py-2 px-3 bg-status-danger-soft hover:bg-status-danger/20 text-status-danger text-xs font-bold rounded-pill border border-status-danger/25 transition flex items-center justify-center gap-1.5"
               >
                 <LogOut size={14} />
@@ -231,7 +322,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </aside>
 
-          {/* Konten Utama Seller */}
+          {/* Konten Utama Dashboard */}
           <div className="flex-1 min-w-0 flex flex-col min-h-screen">{children}</div>
         </div>
       </div>

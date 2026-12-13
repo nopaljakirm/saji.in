@@ -1,5 +1,5 @@
-// Peran Pengguna (Mahasiswa/Pembeli vs Mitra Kantin/Penjual)
-export type UserRole = "BUYER" | "SELLER";
+// Peran Pengguna (Mahasiswa/Pembeli, Mitra Kantin/Penjual, Pengelola/Admin)
+export type UserRole = "BUYER" | "SELLER" | "ADMIN";
 
 // Data Pengguna
 export interface User {
