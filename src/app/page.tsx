@@ -237,7 +237,7 @@ export default function HomePage() {
                     <div className="flex items-center justify-between text-[10px] text-foreground-secondary mt-2 pt-1.5 border-t border-border/40">
                       <span>⏱ {stand.estimatedTime}</span>
                       <span className={`font-semibold ${isQueueFull ? "text-[#D99A00] font-bold" : "text-primary"}`}>
-                        {liveQueue} antrean
+                        {liveQueue}/{stand.maxQueue || 15} antrean
                       </span>
                     </div>
                   </div>
@@ -290,6 +290,8 @@ export default function HomePage() {
             {filteredMenuItems.map((item) => {
               const stand = stands.find((s) => s.id === item.standId);
               const isStandClosed = stand ? !stand.isOpen : false;
+              const liveQueue = isMounted ? getActiveQueueForStand(item.standId) : stand?.queueLength || 0;
+              const isQueueFull = stand ? liveQueue >= (stand.maxQueue || 15) : false;
               const isOutOfStock =
                 item.stockStatus === "HABIS" ||
                 (item.stockCount !== undefined && item.stockCount <= 0);
@@ -299,7 +301,7 @@ export default function HomePage() {
                 <div
                   key={item.id}
                   className={`p-3 bg-surface rounded-card border shadow-xs flex gap-3 transition ${
-                    isStandClosed || isOutOfStock
+                    isStandClosed || isOutOfStock || isQueueFull
                       ? "opacity-65 border-border bg-background/50"
                       : "border-border hover:border-primary/40"
                   }`}
@@ -320,7 +322,12 @@ export default function HomePage() {
                         Habis
                       </span>
                     )}
-                    {!isStandClosed && isAlmostEmpty && (
+                    {!isStandClosed && !isOutOfStock && isQueueFull && (
+                      <span className="absolute inset-0 bg-black/55 backdrop-blur-xs rounded-card flex items-center justify-center text-[10px] text-amber-200 font-bold text-center px-1">
+                        Antrean Penuh
+                      </span>
+                    )}
+                    {!isStandClosed && !isQueueFull && isAlmostEmpty && (
                       <span className="absolute bottom-1 left-1 right-1 bg-status-danger text-white text-[9px] font-bold py-0.5 rounded-pill text-center shadow-xs">
                         Sisa {item.stockCount} Porsi
                       </span>
@@ -361,6 +368,10 @@ export default function HomePage() {
                       ) : isOutOfStock ? (
                         <span className="text-[10px] text-foreground-secondary font-semibold">
                           Stok Habis
+                        </span>
+                      ) : isQueueFull ? (
+                        <span className="text-[10px] text-[#D99A00] font-semibold flex items-center gap-1">
+                          <AlertCircle size={11} /> Antrean Penuh
                         </span>
                       ) : (
                         <button
